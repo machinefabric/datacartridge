@@ -1,7 +1,7 @@
 [
   {
     "urn": "cap:ask;constrained;in=\"media:enc=utf8;plain-text\";language=en;out=\"media:enc=utf8;fmt=json;record;semantic-judgment\"",
-    "version": 6,
+    "version": 7,
     "title": "Ask (Grounded Question Answering) (Constrained, English)",
     "aliases": [
       "ask-en"
@@ -202,7 +202,7 @@
   },
   {
     "urn": "cap:classify;constrained;in=\"media:enc=utf8;plain-text\";language=en;out=\"media:enc=utf8;fmt=json;record;semantic-judgment\"",
-    "version": 6,
+    "version": 7,
     "title": "Classify (Closed-Set Labeling) (Constrained, English)",
     "aliases": [
       "classify-en"
@@ -416,7 +416,7 @@
   },
   {
     "urn": "cap:coerce;in=\"media:bool;list\";out=\"media:enc=utf8\"",
-    "version": 6,
+    "version": 7,
     "title": "Coerce Boolean Array to String",
     "aliases": [
       "coerce-boolean-array-to-string",
@@ -455,7 +455,7 @@
   },
   {
     "urn": "cap:coerce;in=media:bool;out=\"media:integer;numeric\"",
-    "version": 5,
+    "version": 6,
     "title": "Coerce Boolean to Integer",
     "aliases": [
       "coerce-boolean-to-integer",
@@ -494,7 +494,7 @@
   },
   {
     "urn": "cap:coerce;in=media:bool;out=media:numeric",
-    "version": 5,
+    "version": 6,
     "title": "Coerce Boolean to Number",
     "aliases": [
       "coerce-boolean-to-number",
@@ -533,7 +533,7 @@
   },
   {
     "urn": "cap:coerce;in=media:bool;out=\"media:enc=utf8;fmt=json;record\"",
-    "version": 5,
+    "version": 6,
     "title": "Coerce Boolean to Object",
     "aliases": [
       "coerce-boolean-to-object",
@@ -611,7 +611,7 @@
   },
   {
     "urn": "cap:coerce;in=\"media:integer;list;numeric\";out=\"media:enc=utf8\"",
-    "version": 6,
+    "version": 7,
     "title": "Coerce Integer Array to String",
     "aliases": [
       "coerce-integer-array-to-string",
@@ -650,7 +650,7 @@
   },
   {
     "urn": "cap:coerce;in=\"media:integer;numeric\";out=media:bool",
-    "version": 5,
+    "version": 6,
     "title": "Coerce Integer to Boolean",
     "aliases": [
       "coerce-integer-to-boolean"
@@ -688,7 +688,7 @@
   },
   {
     "urn": "cap:coerce;in=\"media:integer;numeric\";out=media:numeric",
-    "version": 4,
+    "version": 5,
     "title": "Coerce Integer to Number",
     "aliases": [
       "coerce-integer-to-number",
@@ -727,7 +727,7 @@
   },
   {
     "urn": "cap:coerce;in=\"media:integer;numeric\";out=\"media:enc=utf8;fmt=json;record\"",
-    "version": 4,
+    "version": 5,
     "title": "Coerce Integer to Object",
     "aliases": [
       "coerce-integer-to-object",
@@ -766,7 +766,7 @@
   },
   {
     "urn": "cap:coerce;in=\"media:integer;numeric\";out=\"media:enc=utf8\"",
-    "version": 6,
+    "version": 7,
     "title": "Coerce Integer to String",
     "aliases": [
       "coerce-integer-to-string",
@@ -805,7 +805,7 @@
   },
   {
     "urn": "cap:coerce;in=\"media:list;numeric\";out=\"media:enc=utf8\"",
-    "version": 6,
+    "version": 7,
     "title": "Coerce Number Array to String",
     "aliases": [
       "coerce-number-array-to-string",
@@ -844,7 +844,7 @@
   },
   {
     "urn": "cap:coerce;in=media:numeric;out=media:bool",
-    "version": 5,
+    "version": 6,
     "title": "Coerce Number to Boolean",
     "aliases": [
       "coerce-number-to-boolean"
@@ -882,7 +882,7 @@
   },
   {
     "urn": "cap:coerce;in=media:numeric;out=\"media:integer;numeric\"",
-    "version": 4,
+    "version": 5,
     "title": "Coerce Number to Integer",
     "aliases": [
       "coerce-number-to-integer",
@@ -921,7 +921,7 @@
   },
   {
     "urn": "cap:coerce;in=media:numeric;out=\"media:enc=utf8;fmt=json;record\"",
-    "version": 4,
+    "version": 5,
     "title": "Coerce Number to Object",
     "aliases": [
       "coerce-number-to-object",
@@ -960,7 +960,7 @@
   },
   {
     "urn": "cap:coerce;in=media:numeric;out=\"media:enc=utf8\"",
-    "version": 6,
+    "version": 7,
     "title": "Coerce Number to String",
     "aliases": [
       "coerce-number-to-string",
@@ -999,7 +999,7 @@
   },
   {
     "urn": "cap:coerce;in=\"media:list;record\";out=\"media:enc=utf8\"",
-    "version": 6,
+    "version": 7,
     "title": "Coerce Object Array to String",
     "aliases": [
       "coerce-object-array-to-string",
@@ -1077,7 +1077,7 @@
   },
   {
     "urn": "cap:coerce;in=\"media:enc=utf8;list\";out=\"media:enc=utf8\"",
-    "version": 5,
+    "version": 6,
     "title": "Coerce String Array to String",
     "aliases": [
       "coerce-string-array-to-string",
@@ -1154,7 +1154,7 @@
   },
   {
     "urn": "cap:coerce;in=\"media:enc=utf8\";out=\"media:integer;numeric\"",
-    "version": 6,
+    "version": 7,
     "title": "Coerce String to Integer",
     "aliases": [
       "coerce-string-to-integer",
@@ -1193,7 +1193,7 @@
   },
   {
     "urn": "cap:coerce;in=\"media:enc=utf8\";out=media:numeric",
-    "version": 6,
+    "version": 7,
     "title": "Coerce String to Number",
     "aliases": [
       "coerce-string-to-number",
@@ -1232,7 +1232,7 @@
   },
   {
     "urn": "cap:coerce;in=\"media:enc=utf8\";out=\"media:enc=utf8;fmt=json;record\"",
-    "version": 6,
+    "version": 7,
     "title": "Coerce String to Object",
     "aliases": [
       "coerce-string-to-object",
@@ -1271,7 +1271,7 @@
   },
   {
     "urn": "cap:collect-records;in=\"media:enc=utf8;fmt=csv;list;record\";out=\"media:enc=utf8;fmt=csv;list;record\"",
-    "version": 5,
+    "version": 6,
     "title": "Merge CSV Files",
     "aliases": [
       "collect-csv-records-to-csv",
@@ -1310,7 +1310,7 @@
   },
   {
     "urn": "cap:collect-records;in=\"media:enc=utf8;fmt=csv;list;record\";out=\"media:enc=utf8;fmt=json;list;record\"",
-    "version": 5,
+    "version": 6,
     "title": "Merge CSV Files into JSON Array",
     "aliases": [
       "collect-csv-records-to-json-array"
@@ -1348,7 +1348,7 @@
   },
   {
     "urn": "cap:collect-records;in=\"media:enc=utf8;fmt=csv;list;record\";out=\"media:enc=utf8;fmt=yaml;list;record\"",
-    "version": 5,
+    "version": 6,
     "title": "Merge CSV Files into YAML List",
     "aliases": [
       "collect-csv-records-to-yaml-list"
@@ -1386,7 +1386,7 @@
   },
   {
     "urn": "cap:collect-json-objects;in=\"media:enc=utf8;fmt=json;!list;record\";out=\"media:enc=utf8;fmt=json;list;record\"",
-    "version": 5,
+    "version": 6,
     "title": "Collect JSON Objects into Array",
     "aliases": [
       "collect-json-objects-to-array",
@@ -1425,7 +1425,7 @@
   },
   {
     "urn": "cap:collect-json-objects;in=\"media:enc=utf8;fmt=json;!list;record\";out=\"media:enc=utf8;fmt=csv;list;record\"",
-    "version": 5,
+    "version": 6,
     "title": "Collect JSON Objects into CSV",
     "aliases": [
       "collect-json-objects-to-csv",
@@ -1464,7 +1464,7 @@
   },
   {
     "urn": "cap:collect-json-objects;in=\"media:enc=utf8;fmt=json;!list;record\";out=\"media:enc=utf8;fmt=yaml;list;record\"",
-    "version": 5,
+    "version": 6,
     "title": "Collect JSON Objects into YAML List",
     "aliases": [
       "collect-json-objects-to-yaml-list",
@@ -1503,7 +1503,7 @@
   },
   {
     "urn": "cap:collect-records;in=\"media:enc=utf8;fmt=yaml;!list;record\";out=\"media:enc=utf8;fmt=csv;list;record\"",
-    "version": 5,
+    "version": 6,
     "title": "Merge YAML Mappings into CSV",
     "aliases": [
       "collect-yaml-mappings-to-csv",
@@ -1542,7 +1542,7 @@
   },
   {
     "urn": "cap:collect-records;in=\"media:enc=utf8;fmt=yaml;!list;record\";out=\"media:enc=utf8;fmt=json;list;record\"",
-    "version": 5,
+    "version": 6,
     "title": "Merge YAML Mappings into JSON Array",
     "aliases": [
       "collect-yaml-mappings-to-json-array",
@@ -1581,7 +1581,7 @@
   },
   {
     "urn": "cap:collect-records;in=\"media:enc=utf8;fmt=yaml;!list;record\";out=\"media:enc=utf8;fmt=yaml;list;record\"",
-    "version": 5,
+    "version": 6,
     "title": "Merge YAML Mappings",
     "aliases": [
       "collect-yaml-mappings-to-yaml-list",
@@ -1620,7 +1620,7 @@
   },
   {
     "urn": "cap:convert-format;in=\"media:enc=utf8;fmt=csv;list;record\";out=\"media:enc=utf8;fmt=json;list;record\"",
-    "version": 5,
+    "version": 6,
     "title": "Convert CSV to JSON Array of Objects",
     "aliases": [
       "convert-csv-to-json-list-records",
@@ -1659,7 +1659,7 @@
   },
   {
     "urn": "cap:convert-format;in=\"media:enc=utf8;fmt=csv;list;record\";out=\"media:enc=utf8;list\"",
-    "version": 5,
+    "version": 6,
     "title": "Convert CSV to Text List",
     "aliases": [
       "convert-csv-to-text-list",
@@ -1698,7 +1698,7 @@
   },
   {
     "urn": "cap:convert-format;in=\"media:enc=utf8;fmt=csv;list;record\";out=\"media:enc=utf8;fmt=yaml;list;record\"",
-    "version": 5,
+    "version": 6,
     "title": "Convert CSV to YAML List of Mappings",
     "aliases": [
       "convert-csv-to-yaml-list-records"
@@ -1736,7 +1736,7 @@
   },
   {
     "urn": "cap:convert-format;in=\"media:enc=utf8;fmt=json;list;record\";out=\"media:enc=utf8;fmt=csv;list;record\"",
-    "version": 5,
+    "version": 6,
     "title": "Convert JSON Array of Objects to CSV",
     "aliases": [
       "convert-json-list-records-to-csv",
@@ -1775,7 +1775,7 @@
   },
   {
     "urn": "cap:convert-format;effect=patch;in=\"media:enc=utf8;fmt=json\";json-to-yaml;out=\"media:enc=utf8;!ext;fmt=yaml\"",
-    "version": 5,
+    "version": 6,
     "title": "Convert JSON to YAML",
     "aliases": [
       "convert-json-to-yaml",
@@ -1814,7 +1814,7 @@
   },
   {
     "urn": "cap:convert-format;in=\"media:enc=utf8;fmt=json;list\";out=\"media:enc=utf8;list\"",
-    "version": 5,
+    "version": 6,
     "title": "Convert JSON Array to Text List",
     "aliases": [
       "convert-json-list-to-text-list",
@@ -1853,7 +1853,7 @@
   },
   {
     "urn": "cap:convert-format;in=\"media:enc=utf8;list\";out=\"media:enc=utf8;fmt=csv;list;record\"",
-    "version": 5,
+    "version": 6,
     "title": "Convert Text List to CSV",
     "aliases": [
       "convert-text-list-to-csv",
@@ -1892,7 +1892,7 @@
   },
   {
     "urn": "cap:convert-format;in=\"media:enc=utf8;list\";out=\"media:enc=utf8;fmt=json;list\"",
-    "version": 5,
+    "version": 6,
     "title": "Convert Text List to JSON Array",
     "aliases": [
       "convert-text-list-to-json-list",
@@ -1931,7 +1931,7 @@
   },
   {
     "urn": "cap:convert-format;in=\"media:enc=utf8;list\";out=\"media:enc=utf8;fmt=yaml;list\"",
-    "version": 5,
+    "version": 6,
     "title": "Convert Text List to YAML Sequence",
     "aliases": [
       "convert-text-list-to-yaml-list",
@@ -1970,7 +1970,7 @@
   },
   {
     "urn": "cap:convert-format;in=\"media:enc=utf8;fmt=yaml;list;record\";out=\"media:enc=utf8;fmt=csv;list;record\"",
-    "version": 5,
+    "version": 6,
     "title": "Convert YAML List of Mappings to CSV",
     "aliases": [
       "convert-yaml-list-records-to-csv",
@@ -2009,7 +2009,7 @@
   },
   {
     "urn": "cap:convert-format;effect=patch;in=\"media:enc=utf8;fmt=yaml\";out=\"media:enc=utf8;!ext;fmt=json\";yaml-to-json",
-    "version": 5,
+    "version": 6,
     "title": "Convert YAML to JSON",
     "aliases": [
       "convert-yaml-to-json",
@@ -2048,7 +2048,7 @@
   },
   {
     "urn": "cap:convert-format;in=\"media:enc=utf8;fmt=yaml;list\";out=\"media:enc=utf8;list\"",
-    "version": 5,
+    "version": 6,
     "title": "Convert YAML Sequence to Text List",
     "aliases": [
       "convert-yaml-list-to-text-list",
@@ -2135,7 +2135,7 @@
   },
   {
     "urn": "cap:edit;in=\"media:enc=utf8;fmt=json;list;record\";out=\"media:enc=utf8;fmt=json;list;record\"",
-    "version": 6,
+    "version": 7,
     "title": "Edit (Instruction-Driven Transform)",
     "aliases": [
       "edit-records"
@@ -2200,7 +2200,7 @@
   },
   {
     "urn": "cap:constrained;explain;in=\"media:enc=utf8;plain-text\";language=en;out=\"media:enc=utf8;fmt=json;record;semantic-judgment\"",
-    "version": 6,
+    "version": 7,
     "title": "Explain (Root-Cause Hypothesis) (Constrained, English)",
     "aliases": [
       "explain-en"
@@ -2401,7 +2401,7 @@
   },
   {
     "urn": "cap:constrained;extract;in=\"media:enc=utf8;plain-text\";language=en;out=\"media:enc=utf8;fmt=json;record;semantic-judgment\"",
-    "version": 6,
+    "version": 7,
     "title": "Extract (Schema-Guided Extraction) (Constrained, English)",
     "aliases": [
       "extract-en"
@@ -2602,7 +2602,7 @@
   },
   {
     "urn": "cap:constrained;generate-json;in=\"media:enc=utf8;plain-text\";language=en;out=\"media:enc=utf8;fmt=json;record\"",
-    "version": 6,
+    "version": 7,
     "title": "Generate JSON (Constrained, English)",
     "aliases": [
       "generate-json-en",
@@ -2846,7 +2846,7 @@
   },
   {
     "urn": "cap:constrained;in=\"media:enc=utf8;plain-text\";language=en;make-decision;out=\"media:decision;enc=utf8;fmt=json;record\"",
-    "version": 7,
+    "version": 8,
     "title": "Make a Decision (Constrained, English)",
     "aliases": [
       "make-decision-en"
@@ -3088,7 +3088,7 @@
   },
   {
     "urn": "cap:constrained;in=\"media:enc=utf8;plain-text\";language=en;make-multiple-decisions;out=\"media:decision;enc=utf8;fmt=json;record\"",
-    "version": 7,
+    "version": 8,
     "title": "Make Multiple Decisions (Constrained, English)",
     "aliases": [
       "make-multiple-decisions-en"
@@ -3330,7 +3330,7 @@
   },
   {
     "urn": "cap:constrained;in=\"media:enc=utf8;plain-text\";language=en;normalize;out=\"media:enc=utf8;fmt=json;record;semantic-judgment\"",
-    "version": 6,
+    "version": 7,
     "title": "Normalize (Entity Canonicalization) (Constrained, English)",
     "aliases": [
       "normalize-en"
@@ -3544,7 +3544,7 @@
   },
   {
     "urn": "cap:in=\"media:enc=utf8\";out=\"media:enc=utf8;fmt=csv;list;record\";repair",
-    "version": 5,
+    "version": 6,
     "title": "Repair CSV",
     "aliases": [
       "repair-csv"
@@ -3582,7 +3582,7 @@
   },
   {
     "urn": "cap:in=\"media:enc=utf8\";out=\"media:enc=utf8;fmt=json;?list;?record\";repair",
-    "version": 5,
+    "version": 6,
     "title": "Repair JSON",
     "aliases": [
       "repair-json"
@@ -3620,7 +3620,7 @@
   },
   {
     "urn": "cap:constrained;in=\"media:enc=utf8;plain-text\";language=en;out=\"media:enc=utf8;fmt=json;record;semantic-judgment\";route",
-    "version": 6,
+    "version": 7,
     "title": "Route (Dispatch Judgment) (Constrained, English)",
     "aliases": [
       "route-en"
@@ -3821,7 +3821,7 @@
   },
   {
     "urn": "cap:constrained;in=\"media:enc=utf8;plain-text\";language=en;out=\"media:enc=utf8;fmt=json;record;semantic-judgment\";same",
-    "version": 6,
+    "version": 7,
     "title": "Same (Semantic Equivalence) (Constrained, English)",
     "aliases": [
       "same-en"
@@ -4035,7 +4035,7 @@
   },
   {
     "urn": "cap:in=\"media:enc=utf8;!ext;fmt=csv;list;record\";out=\"media:enc=utf8;ext=csv;fmt=csv;list;record\";save-as-csv",
-    "version": 1,
+    "version": 2,
     "title": "Save as CSV",
     "aliases": [
       "save-as-csv"
@@ -4073,7 +4073,7 @@
   },
   {
     "urn": "cap:in=\"media:enc=utf8;!ext;fmt=json\";out=\"media:enc=utf8;ext=json;fmt=json;?list;?record\";save-as-json",
-    "version": 1,
+    "version": 2,
     "title": "Save as JSON",
     "aliases": [
       "save-as-json"
@@ -4111,7 +4111,7 @@
   },
   {
     "urn": "cap:in=\"media:enc=utf8;!ext;fmt=json;list;!record\";out=\"media:enc=utf8;ext=json;fmt=json;list;?record\";save-as-json",
-    "version": 1,
+    "version": 2,
     "title": "Save as JSON List",
     "aliases": [
       "save-as-json-list"
@@ -4149,7 +4149,7 @@
   },
   {
     "urn": "cap:in=\"media:enc=utf8;!ext;fmt=json;list;record\";out=\"media:enc=utf8;ext=json;fmt=json;list;record\";save-as-json",
-    "version": 1,
+    "version": 2,
     "title": "Save as JSON List of Records",
     "aliases": [
       "save-as-json-list-records"
@@ -4187,7 +4187,7 @@
   },
   {
     "urn": "cap:in=\"media:enc=utf8;!ext;fmt=json;!list;record\";out=\"media:enc=utf8;ext=json;fmt=json;record\";save-as-json",
-    "version": 1,
+    "version": 2,
     "title": "Save as JSON Record",
     "aliases": [
       "save-as-json-record"
@@ -4225,7 +4225,7 @@
   },
   {
     "urn": "cap:in=\"media:enc=utf8;!ext;fmt=json;!list;!record\";out=\"media:enc=utf8;ext=json;fmt=json\";save-as-json",
-    "version": 1,
+    "version": 2,
     "title": "Save as JSON Value",
     "aliases": [
       "save-as-json-value"
@@ -4263,7 +4263,7 @@
   },
   {
     "urn": "cap:in=\"media:enc=utf8;!ext;fmt=ndjson\";out=\"media:enc=utf8;ext=ndjson;fmt=ndjson;list;?record\";save-as-ndjson",
-    "version": 1,
+    "version": 2,
     "title": "Save as NDJSON",
     "aliases": [
       "save-as-ndjson"
@@ -4301,7 +4301,7 @@
   },
   {
     "urn": "cap:in=\"media:enc=utf8;!ext;fmt=ndjson;list;!record\";out=\"media:enc=utf8;ext=ndjson;fmt=ndjson;list;?record\";save-as-ndjson",
-    "version": 1,
+    "version": 2,
     "title": "Save as NDJSON List",
     "aliases": [
       "save-as-ndjson-list"
@@ -4339,7 +4339,7 @@
   },
   {
     "urn": "cap:in=\"media:enc=utf8;!ext;fmt=ndjson;list;record\";out=\"media:enc=utf8;ext=ndjson;fmt=ndjson;list;record\";save-as-ndjson",
-    "version": 1,
+    "version": 2,
     "title": "Save as NDJSON List of Records",
     "aliases": [
       "save-as-ndjson-list-records"
@@ -4415,7 +4415,7 @@
   },
   {
     "urn": "cap:in=\"media:enc=utf8;!ext;fmt=yaml\";out=\"media:enc=utf8;ext=yaml;fmt=yaml;?list;?record\";save-as-yaml",
-    "version": 1,
+    "version": 2,
     "title": "Save as YAML",
     "aliases": [
       "save-as-yaml"
@@ -4453,7 +4453,7 @@
   },
   {
     "urn": "cap:in=\"media:enc=utf8;!ext;fmt=yaml;list;!record\";out=\"media:enc=utf8;ext=yaml;fmt=yaml;list;?record\";save-as-yaml",
-    "version": 1,
+    "version": 2,
     "title": "Save as YAML List",
     "aliases": [
       "save-as-yaml-list"
@@ -4491,7 +4491,7 @@
   },
   {
     "urn": "cap:in=\"media:enc=utf8;!ext;fmt=yaml;list;record\";out=\"media:enc=utf8;ext=yaml;fmt=yaml;list;record\";save-as-yaml",
-    "version": 1,
+    "version": 2,
     "title": "Save as YAML List of Records",
     "aliases": [
       "save-as-yaml-list-records"
@@ -4529,7 +4529,7 @@
   },
   {
     "urn": "cap:in=\"media:enc=utf8;!ext;fmt=yaml;!list;record\";out=\"media:enc=utf8;ext=yaml;fmt=yaml;record\";save-as-yaml",
-    "version": 1,
+    "version": 2,
     "title": "Save as YAML Record",
     "aliases": [
       "save-as-yaml-record"
@@ -4567,7 +4567,7 @@
   },
   {
     "urn": "cap:in=\"media:enc=utf8;!ext;fmt=yaml;!list;!record\";out=\"media:enc=utf8;ext=yaml;fmt=yaml\";save-as-yaml",
-    "version": 1,
+    "version": 2,
     "title": "Save as YAML Value",
     "aliases": [
       "save-as-yaml-value"
@@ -4605,7 +4605,7 @@
   },
   {
     "urn": "cap:constrained;in=\"media:enc=utf8;plain-text\";language=en;out=\"media:enc=utf8;fmt=json;record;semantic-judgment\";score",
-    "version": 6,
+    "version": 7,
     "title": "Score (Rubric Scoring) (Constrained, English)",
     "aliases": [
       "score-en"
@@ -4820,7 +4820,7 @@
   },
   {
     "urn": "cap:constrained;in=\"media:enc=utf8;plain-text\";language=en;out=\"media:enc=utf8;ext=txt;plain-text\";summarize",
-    "version": 6,
+    "version": 7,
     "title": "Summarize (Purpose-Driven Compression) (Constrained, English)",
     "aliases": [
       "summarize-en"
@@ -5034,7 +5034,7 @@
   },
   {
     "urn": "cap:constrained;in=\"media:enc=utf8;plain-text\";language=en;out=\"media:enc=utf8;fmt=json;record;semantic-judgment\";verify",
-    "version": 6,
+    "version": 7,
     "title": "Verify (Requirements Check) (Constrained, English)",
     "aliases": [
       "verify-en"
@@ -5838,7 +5838,7 @@
   },
   {
     "urn": "cap:in=\"media:enc=utf8;fmt=json;list;record\";out=\"media:enc=utf8;fmt=json;list;record\";transform-records",
-    "version": 4,
+    "version": 5,
     "title": "Transform Records",
     "aliases": [
       "transform-records"
