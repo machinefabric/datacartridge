@@ -346,13 +346,13 @@ impl Op<()> for SaveAsTxtOp {
 // and gives the file type detection reads back from the file it writes. A
 // save of one shape gives that exact type; a list save gives `…;list;?record`
 // (an empty list is a list of records) and a generic save leaves open what
-// detection decides. The op passes the bytes through unchanged, after
-// checking that they read back from a `.{ext}` file as a type inside the
-// cap's output, and states that type as its output's label, so a value saved
-// and opened again is what it was saved as. For a save of one shape it is the
-// output itself; for an open output it is the shape the file is, which the
-// output's own URN cannot say: `…;?list;?record` leaves open what a plain
-// value has no part of.
+// detection decides. The op passes the bytes through unchanged and states the
+// type they read back as from a `.{ext}` file as its output's label, so a
+// value saved and opened again is what it was saved as. For a save of one
+// shape it is the output itself; for an open output it is the shape the file
+// is, which the output's own URN cannot say: `…;?list;?record` leaves open
+// what a plain value has no part of. That the label lies inside what the cap
+// gives is the cap's effect contract, which the runtime holds the label to.
 
 /// What a save cap writes: the bytes unchanged, and the type they read back
 /// as, which the save states as its output's label.
@@ -362,14 +362,13 @@ struct SavedFile {
     label: capdag::MediaUrn,
 }
 
-/// What a save cap writes for `bytes`, when they read back from a `.{ext}`
-/// file as a type inside what `cap` declares it gives, read complete. Refused,
-/// naming what the content reads back as, when detection's first claim lies
-/// outside it or it claims none.
-fn saved_file(bytes: Vec<u8>, ext: &str, cap: &capdag::CapUrn) -> Result<SavedFile, String> {
-    let out = cap
-        .out_media_urn()
-        .map_err(|e| format!("save cap '{cap}' gives no media URN: {e}"))?;
+/// What a save cap writes for `bytes`: the bytes, labelled with the type
+/// detection's first claim reads them back as from a `.{ext}` file, read
+/// complete. Refused when no claim reads them back as a `.{ext}` file: the
+/// save cannot write them as the file it gives. Whether that type lies inside
+/// what the cap gives is not decided here: the runtime refuses a label outside
+/// the cap's declared output when the save states it.
+fn saved_file(bytes: Vec<u8>, ext: &str) -> Result<SavedFile, String> {
     let inspected = &bytes[..bytes.len().min(capdag::MAX_CONTENT_INSPECTION_BYTES)];
     let claims = adapter::detect_data_media_urns(inspected, ext);
     let Some(first) = claims.first() else {
@@ -377,12 +376,6 @@ fn saved_file(bytes: Vec<u8>, ext: &str, cap: &capdag::CapUrn) -> Result<SavedFi
     };
     let claim = capdag::MediaUrn::from_string(first)
         .map_err(|e| format!("detection read the content as '{first}', which is no media URN: {e}"))?;
-    let inside = cap
-        .declared_output_holds(&claim)
-        .map_err(|e| format!("save cap '{cap}' declares no output a file can be checked against: {e}"))?;
-    if !inside {
-        return Err(format!("the content reads back from a .{ext} file as '{claim}', which is not inside '{out}'"));
-    }
     let text = String::from_utf8(bytes).map_err(|e| format!("the content read back as '{claim}' is not UTF-8: {e}"))?;
     Ok(SavedFile { text, label: claim })
 }
@@ -391,7 +384,6 @@ fn saved_file(bytes: Vec<u8>, ext: &str, cap: &capdag::CapUrn) -> Result<SavedFi
 /// extension that type carries, labelled with the shape it reads back as.
 struct SaveAsFileOp {
     ext: String,
-    cap: capdag::CapUrn,
     in_media: String,
 }
 
@@ -427,8 +419,10 @@ impl Op<()> for SaveAsFileOp {
             input_arg_error("INPUT_REQUIRED", format!("a .{} save received no input stream", self.ext), &self.in_media)
         })?;
 
-        let saved = saved_file(bytes, &self.ext, &self.cap)
-            .map_err(|message| input_arg_error("INVALID_INPUT", message, &self.in_media))?;
+        // Content a save cannot write as its file is the save's own failure,
+        // not the caller's input: the cap takes content of a shape its file
+        // reads back as.
+        let saved = saved_file(bytes, &self.ext).map_err(OpError::ExecutionFailed)?;
 
         output
             .label(&saved.label)
@@ -1083,25 +1077,21 @@ fn register_conversions(runtime: &mut CartridgeRuntime, conversions: Vec<Defined
 /// with no exact extension is a defect of the definition.
 fn register_saves(runtime: &mut CartridgeRuntime, saves: Vec<DefinedStep>) {
     for step in saves {
-        let (ext, cap) = save_file_type(&step);
+        let ext = save_file_extension(&step);
         let in_media = step.in_media;
         runtime.register_op(&step.urn, move || {
-            Box::new(SaveAsFileOp { ext: ext.clone(), cap: cap.clone(), in_media: in_media.clone() })
+            Box::new(SaveAsFileOp { ext: ext.clone(), in_media: in_media.clone() })
         });
     }
 }
 
-/// The extension a save cap writes and the cap itself, as its embedded definition states them.
-fn save_file_type(step: &DefinedStep) -> (String, capdag::CapUrn) {
-    let cap = capdag::CapUrn::from_string(&step.urn)
-        .unwrap_or_else(|e| panic!("save cap '{}' is no cap URN: {e}", step.urn));
+/// The extension a save cap writes, as its embedded definition's output states it.
+fn save_file_extension(step: &DefinedStep) -> String {
     let out = capdag::MediaUrn::from_string(&step.out_media)
         .unwrap_or_else(|e| panic!("save cap '{}' gives '{}', which is no media URN: {e}", step.urn, step.out_media));
-    let ext = out
-        .exact_value("ext")
+    out.exact_value("ext")
         .unwrap_or_else(|| panic!("save cap '{}' gives '{}', which names no file extension", step.urn, step.out_media))
-        .to_string();
-    (ext, cap)
+        .to_string()
 }
 
 // =============================================================================
@@ -2444,10 +2434,12 @@ mod tests {
         assert_eq!(collected, serde_json::json!([{"a": 1}, {"a": 2}]));
     }
 
-    /// The extension a save cap writes and the cap, as its embedded definition states
-    /// them: the same lookup `register_saves` makes.
+    /// The extension a save cap writes, by the same lookup `register_saves`
+    /// makes, and the cap its embedded definition declares.
     fn save_as(alias: &str) -> (String, capdag::CapUrn) {
-        save_file_type(&defined_steps(&build_manifest(), &[alias]).remove(0))
+        let step = defined_steps(&build_manifest(), &[alias]).remove(0);
+        let cap = capdag::CapUrn::from_string(&step.urn).unwrap();
+        (save_file_extension(&step), cap)
     }
 
     // TEST7314: each save cap writes content of its own shape unchanged: what it
@@ -2475,29 +2467,11 @@ mod tests {
             assert!(SAVES_AS_FILE.contains(&alias), "{alias} is registered");
             let (ext, cap) = save_as(alias);
             for content in contents {
-                let written = saved_file(content.as_bytes().to_vec(), &ext, &cap)
+                let written = saved_file(content.as_bytes().to_vec(), &ext)
                     .unwrap_or_else(|e| panic!("{alias} must write {content:?}: {e}"));
                 assert_eq!(written.text, *content, "{alias} writes the bytes unchanged");
+                assert!(cap.declared_output_holds(&written.label).unwrap(), "{alias} gives {}", written.label);
             }
-        }
-    }
-
-    // TEST7315: a save cap refuses content that would read back from its file as
-    // a type outside what it gives, naming what it reads back as.
-    #[test]
-    fn test7315_a_save_cap_refuses_content_that_reads_back_as_another_type() {
-        for (alias, content, reads_back) in [
-            ("save-as-json-record", r#"[{"a":1}]"#, "media:enc=utf8;ext=json;fmt=json;list;record"),
-            ("save-as-yaml-value", "url: x", "media:enc=utf8;ext=yaml;fmt=yaml;record"),
-            ("save-as-json-list", r#"{"a":1}"#, "media:enc=utf8;ext=json;fmt=json;record"),
-            ("save-as-json-list", "42", "media:enc=utf8;ext=json;fmt=json"),
-            ("save-as-yaml-list", "a: 1", "media:enc=utf8;ext=yaml;fmt=yaml;record"),
-            ("save-as-ndjson-list-records", "1\n2\n", "media:enc=utf8;ext=ndjson;fmt=ndjson;list"),
-        ] {
-            let (ext, cap) = save_as(alias);
-            let err = saved_file(content.as_bytes().to_vec(), &ext, &cap)
-                .expect_err(&format!("{alias} refuses {content:?}"));
-            assert!(err.contains(&format!("reads back from a .{ext} file as '{reads_back}'")), "{alias}: {err}");
         }
     }
 
@@ -2531,7 +2505,7 @@ mod tests {
             ("save-as-csv", "a,b\n1,2", "media:enc=utf8;ext=csv;fmt=csv;list;record"),
         ] {
             let (ext, cap) = save_as(alias);
-            let written = saved_file(content.as_bytes().to_vec(), &ext, &cap)
+            let written = saved_file(content.as_bytes().to_vec(), &ext)
                 .unwrap_or_else(|e| panic!("{alias} must write {content:?}: {e}"));
             let expected = capdag::MediaUrn::from_string(label).unwrap();
             assert_eq!(written.label, expected, "{alias} labels {content:?} '{}', not '{expected}'", written.label);

@@ -12,7 +12,7 @@ needless_range_loop = "allow"
 
 [package]
 name = "datacartridge"
-version = "1.262.1025"
+version = "1.263.1028"
 edition = "2021"
 license = "AGPL-3.0-or-later"
 description = "JSON/YAML/CSV format conversion cartridge for CapDAG"
@@ -47,3 +47,7 @@ path = "crates/datacartridge-quant"
 [dependencies.serde]
 features = ["derive"]
 version = "1.0"
+
+# The tests run the cartridge's own process, as a host does.
+[dev-dependencies]
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "process"] }

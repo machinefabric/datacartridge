@@ -54,3 +54,7 @@ path = "crates/datacartridge-quant"
 [dependencies.serde]
 features = ["derive"]
 version = "1.0"
+
+# The tests run the cartridge's own process, as a host does.
+[dev-dependencies]
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "process"] }
