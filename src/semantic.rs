@@ -209,7 +209,7 @@ pub(crate) fn resolve_judgment_params(
 }
 
 /// The stream meta of the primary content input (first stream conforming to
-/// plain text, `media:enc=utf8;plain-text`), carrying the `title` provenance downstream writers use
+/// plain text, `media:enc=utf8;text=prose`), carrying the `title` provenance downstream writers use
 /// to derive per-row file names. Returns the meta of that stream even when it
 /// is `None`, never skipping ahead to a refined sibling's meta.
 fn content_stream_meta(streams: &Streams) -> Option<StreamMeta> {
@@ -1992,7 +1992,7 @@ pub fn semantic_caps() -> Vec<capdag::Cap> {
         cap.add_arg(flag_arg("media:criterion;enc=utf8", "--for", "The purpose the summary should serve"));
         cap.add_arg(opt_flag_arg("media:integer;numeric;word-budget", "--budget", "Optional positive word budget for the summary", None));
         add_llm_args(&mut cap);
-        cap.add_output(CapOutput::new("media:enc=utf8;ext=txt;plain-text", "output", "The purpose-driven summary as plain text"));
+        cap.add_output(CapOutput::new("media:enc=utf8;ext=txt;text=prose", "output", "The purpose-driven summary as plain text"));
         caps.push(cap);
     }
 

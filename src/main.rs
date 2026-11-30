@@ -50,7 +50,12 @@ pub(crate) fn input_arg_error(
 const CAP_SNAPSHOTS: &str = include_str!("../cap-snapshots.json");
 
 fn build_manifest() -> CapManifest {
-    let mut all_caps: Vec<capdag::Cap> = serde_json::from_str(CAP_SNAPSHOTS)
+    manifest_of(CAP_SNAPSHOTS)
+}
+
+/// The manifest of the cap-def snapshots `snapshots`, with the identity cap first.
+fn manifest_of(snapshots: &str) -> CapManifest {
+    let mut all_caps: Vec<capdag::Cap> = serde_json::from_str(snapshots)
         .expect("embedded cap-def snapshots must deserialize into Vec<Cap>; rebuild through the workspace's cartridge build");
     all_caps.insert(0, capdag::identity_cap());
 
@@ -232,25 +237,96 @@ impl Op<()> for CoerceOp {
 }
 
 // =============================================================================
-// SAVE-AS-TXT OP — relabel any text value as a `.txt` file
+// SAVE-AS-TXT OP — text written as the `.txt` detection reads back
 // =============================================================================
 //
-// The cap signature is `media:enc=utf8;ext=txt;plain-text → media:enc=utf8;ext=txt;plain-text`
-// (fabric/caps/save-as-txt.toml). The op is byte-passthrough: input bytes flow
-// to the output stream unchanged.
+// The cap takes prose or pip requirements content
+// (`media:enc=utf8;text=prose|pip-requirements;!ext`) and gives the `.txt`
+// file of it (`media:enc=utf8;ext=txt;text=prose|pip-requirements`); see
+// fabric/caps/save-as-txt.toml. The bytes pass through unchanged, and the op
+// labels what it wrote with the one `.txt` kind detection reads back from
+// them: the kind whose definition's rules the bytes meet (pip requirements,
+// by its pattern), and otherwise the kind whose definition declares no rules
+// (prose, the `.txt`'s presumption). Whatever the text was said to be, the
+// file is what its bytes prove, and the save refuses no text.
 //
-// Why this op exists: it is the registered terminal that writes finished
-// plain text to disk as `.txt`. Its narrow `in` accepts only plain text —
-// the `.txt` file type and every kind of it (digitized text, an image
-// description, a document page) — so a chain ending in a bare UTF-8 string
-// (`media:enc=utf8`: code, markup, serialized data) is never offered `.txt`
-// persistence by accident.
-//
-// `enc=utf8` PROMISES UTF-8 representability; bytes that fail UTF-8
-// validation here are a contract violation upstream and surface as a hard
-// error rather than being silently corrupted.
+// The kinds are the shapes of the cap's output, each judged by the
+// definition the cap is held with, embedded beside it
+// (`media-snapshots.json`): the cartridge keeps no copy of a definition's
+// rules of its own.
 
-struct SaveAsTxtOp;
+/// The media definitions the embedded caps are held with: the definition of
+/// each shape of every media URN they name, at the manifest's versions.
+/// Regenerated with the cap snapshots.
+const MEDIA_SNAPSHOTS: &str = include_str!("../media-snapshots.json");
+
+fn embedded_media() -> Vec<capdag::StoredMediaDef> {
+    serde_json::from_str(MEDIA_SNAPSHOTS)
+        .expect("embedded media-def snapshots must deserialize into Vec<StoredMediaDef>; rebuild through the workspace's cartridge build")
+}
+
+/// A kind a save may write: one shape of its output, with the rules its
+/// definition declares (`None` when it declares none).
+#[derive(Clone)]
+struct WrittenKind {
+    urn: capdag::MediaUrn,
+    rules: Option<capdag::MediaValidation>,
+}
+
+/// The kinds `cap` may write: each shape of its output, judged by the
+/// embedded definition of that shape. A shape no embedded definition is, is a
+/// defect of the build, named.
+fn written_kinds(cap: &capdag::Cap, media: &[capdag::StoredMediaDef]) -> Vec<WrittenKind> {
+    let out = capdag::MediaUrn::from_string(cap.urn.out_spec())
+        .unwrap_or_else(|e| panic!("the cap '{}' gives '{}', which is no media URN: {e}", cap.urn, cap.urn.out_spec()));
+    out.reference_base()
+        .splits()
+        .into_iter()
+        .map(|shape| {
+            let def = media
+                .iter()
+                .find(|def| capdag::MediaUrn::from_string(&def.urn).is_ok_and(|urn| urn.is_equivalent(&shape)))
+                .unwrap_or_else(|| {
+                    panic!(
+                        "the cap '{}' gives the shape '{shape}', which no embedded media definition is; rebuild through the workspace's cartridge build",
+                        cap.urn
+                    )
+                });
+            WrittenKind { urn: shape, rules: def.validation.clone().filter(|rules| rules.declares_rules()) }
+        })
+        .collect()
+}
+
+/// The kind `bytes` read back as: the one kind whose rules they meet, or, when
+/// they meet none, the one kind that declares no rules — the presumption the
+/// bytes did not outweigh. More than one, or none, is a defect of the kinds,
+/// named; an invalid pattern is a defect of its definition, named.
+fn read_back(bytes: &[u8], kinds: &[WrittenKind]) -> Result<capdag::MediaUrn, String> {
+    let mut proven = Vec::new();
+    for kind in kinds {
+        if let Some(rules) = &kind.rules {
+            if rules.content_meets(bytes, &kind.urn.to_string())? {
+                proven.push(&kind.urn);
+            }
+        }
+    }
+    let presumed: Vec<&capdag::MediaUrn> = kinds.iter().filter(|k| k.rules.is_none()).map(|k| &k.urn).collect();
+    let names = |urns: &[&capdag::MediaUrn]| urns.iter().map(|u| u.to_string()).collect::<Vec<_>>().join(", ");
+    match (proven.as_slice(), presumed.as_slice()) {
+        ([one], _) => Ok((*one).clone()),
+        ([], [one]) => Ok((*one).clone()),
+        ([], _) => Err(format!(
+            "the content proves no kind the save gives, and the kinds that stand on presumption are [{}], not one",
+            names(&presumed)
+        )),
+        (many, _) => Err(format!("the content proves several kinds the save gives: {}", names(many))),
+    }
+}
+
+struct SaveAsTxtOp {
+    kinds: Vec<WrittenKind>,
+    in_media: String,
+}
 
 #[async_trait]
 impl Op<()> for SaveAsTxtOp {
@@ -263,11 +339,6 @@ impl Op<()> for SaveAsTxtOp {
             .map_err(|e| OpError::ExecutionFailed(e.to_string()))?;
         let output = req.output();
 
-        // The input arrives as a single stream whose URN is whatever
-        // the upstream cap emitted (any URN that conforms to
-        // `media:enc=utf8;ext=txt;plain-text`). We don't filter by URN here — the
-        // planner already verified conformance — we just take the
-        // stream that arrives and copy its bytes through.
         let mut received: Option<(Vec<u8>, Option<capdag::StreamMeta>)> = None;
         while let Some(stream_result) = input.recv().await {
             let stream = stream_result
@@ -282,7 +353,7 @@ impl Op<()> for SaveAsTxtOp {
             if received.is_some() {
                 return Err(OpError::ExecutionFailed(
                     "save-as-txt received more than one input stream — \
-                     the cap takes a single textable scalar"
+                     the cap takes one text"
                         .to_string(),
                 ));
             }
@@ -292,34 +363,32 @@ impl Op<()> for SaveAsTxtOp {
         let (bytes, input_meta) = received.ok_or_else(|| {
             input_arg_error(
                 "INPUT_REQUIRED",
-                "save-as-txt received no input stream — missing required textable input",
-                "media:enc=utf8;ext=txt;plain-text",
+                "save-as-txt received no input stream — missing required text input",
+                &self.in_media,
             )
         })?;
 
-        // The cap-arg URN (`media:enc=utf8;ext=txt;plain-text`)
-        // promises UTF-8 representability via the `enc=` dim.
-        // Validate here so a contract violation upstream surfaces
-        // immediately rather than producing a garbled `.txt` file
-        // the user has to debug later. Failing hard is the
-        // no-fallback policy.
+        // The input's `enc=utf8` promises UTF-8: bytes that are not are a
+        // contract violation upstream, refused rather than written as a
+        // garbled `.txt`.
         let text = String::from_utf8(bytes).map_err(|e| {
             input_arg_error(
                 "INVALID_INPUT",
-                format!(
-                "save-as-txt: input bytes are not valid UTF-8 — \
-                 the cap-arg URN `media:enc=utf8;ext=txt;plain-text` \
-                 requires UTF-8 representability. Upstream cap or \
-                 the producer is violating the textable contract: {}",
-                e
-                ),
-                "media:enc=utf8;ext=txt;plain-text",
+                format!("save-as-txt: the input is not UTF-8, which its type '{}' promises: {}", self.in_media, e),
+                &self.in_media,
             )
         })?;
+        let written = read_back(text.as_bytes(), &self.kinds).map_err(|e| {
+            OpError::ExecutionFailed(format!("save-as-txt cannot say what it wrote: {e}"))
+        })?;
 
-        // Scalar → scalar; propagate the input stream's meta
-        // (e.g. provenance `title`) so a downstream writer can
-        // derive the `.txt` filename from upstream context.
+        // Scalar → scalar, labelled with what the bytes read back as;
+        // propagate the input stream's meta (e.g. provenance `title`) so a
+        // downstream writer can derive the `.txt` filename from upstream
+        // context.
+        output
+            .label(&written)
+            .map_err(|e| OpError::ExecutionFailed(e.to_string()))?;
         output
             .start(false, input_meta)
             .map_err(|e| OpError::ExecutionFailed(e.to_string()))?;
@@ -1098,9 +1167,19 @@ fn save_file_extension(step: &DefinedStep) -> String {
 // MAIN
 // =============================================================================
 
-#[tokio::main]
-async fn main() -> Result<()> {
-    let manifest = build_manifest();
+/// The ops a handler answers by its embedded definition's alias, each registered under
+/// that definition's URN. save-as-txt is registered beside them, with the kinds its
+/// embedded definition gives.
+const OPS_BY_ALIAS: [(&str, fn() -> Box<dyn Op<()>>); 4] = [
+    ("repair-json", || Box::new(RepairJsonOp)),
+    ("repair-csv", || Box::new(RepairCsvOp)),
+    ("edit-records", || Box::new(EditOp)),
+    ("decimate-sequence", || Box::new(DecimateSequenceOp)),
+];
+
+/// The runtime serving `manifest`: every step registered under the URN of the embedded
+/// definition it answers, found by alias, so no URN is written twice.
+fn runtime_for(manifest: CapManifest, media: &[capdag::StoredMediaDef]) -> CartridgeRuntime {
     let pool_declarations = pool_declarations(&manifest);
     let manifest = manifest
         .with_pool_declarations(pool_declarations)
@@ -1111,6 +1190,13 @@ async fn main() -> Result<()> {
     let csv_record_collects = defined_steps(&manifest, &CSV_RECORD_COLLECTS);
     let yaml_mapping_collects = defined_steps(&manifest, &YAML_MAPPING_COLLECTS);
     let saves = defined_steps(&manifest, &SAVES_AS_FILE);
+    let aliased: Vec<(String, fn() -> Box<dyn Op<()>>)> = OPS_BY_ALIAS
+        .iter()
+        .map(|(alias, op)| (embedded_cap(&manifest, alias).urn_string(), *op))
+        .collect();
+    let save_as_txt = embedded_cap(&manifest, "save-as-txt");
+    let save_as_txt_kinds = written_kinds(&save_as_txt, &media);
+    let save_as_txt_input = save_as_txt.urn.in_spec().to_string();
     let mut runtime = CartridgeRuntime::with_manifest(manifest);
 
     // Register adapter selection handler
@@ -1125,53 +1211,18 @@ async fn main() -> Result<()> {
         });
     }
 
-    // Save-as-txt cap: media:enc=utf8;ext=txt;plain-text → same.
-    // The cap declaration in `build_manifest()` builds the URN
-    // with the same markers; mirror it here so the runtime can
-    // dispatch the cap to its op.
-    {
-        let urn = capdag::CapUrnBuilder::new()
-            .marker("save-as-txt")
-            .in_spec("media:enc=utf8;ext=txt;plain-text")
-            .out_spec("media:enc=utf8;ext=txt;plain-text")
-            .build()
-            .expect("save-as-txt URN");
-        runtime.register_op(&urn.to_string(), || Box::new(SaveAsTxtOp));
+    // save-as-txt, repair-json, repair-csv, edit-records and decimate-sequence, each
+    // under its embedded definition's URN.
+    runtime.register_op(&save_as_txt.urn_string(), move || {
+        Box::new(SaveAsTxtOp { kinds: save_as_txt_kinds.clone(), in_media: save_as_txt_input.clone() })
+    });
+    for (urn, op) in aliased {
+        runtime.register_op(&urn, op);
     }
 
     // Save caps: content of one shape written as the file detection reads back, each
     // under its embedded definition's URN.
     register_saves(&mut runtime, saves);
-
-    // Semantic-primitive ops: repair-json, repair-csv, edit — URNs
-    // mirror the manifest declarations above.
-    {
-        // Repaired JSON is of whatever shape the input was: it may be a list
-        // and may be a record.
-        let repair_json_urn = capdag::CapUrnBuilder::new()
-            .marker("repair")
-            .in_spec("media:enc=utf8")
-            .out_spec("media:enc=utf8;fmt=json;?list;?record")
-            .build()
-            .expect("repair-json URN");
-        runtime.register_op(&repair_json_urn.to_string(), || Box::new(RepairJsonOp));
-
-        let repair_csv_urn = capdag::CapUrnBuilder::new()
-            .marker("repair")
-            .in_spec("media:enc=utf8")
-            .out_spec("media:enc=utf8;fmt=csv;list;record")
-            .build()
-            .expect("repair-csv URN");
-        runtime.register_op(&repair_csv_urn.to_string(), || Box::new(RepairCsvOp));
-
-        let edit_urn = capdag::CapUrnBuilder::new()
-            .marker("edit")
-            .in_spec("media:enc=utf8;fmt=json;list;record")
-            .out_spec("media:enc=utf8;fmt=json;list;record")
-            .build()
-            .expect("edit URN");
-        runtime.register_op(&edit_urn.to_string(), || Box::new(EditOp));
-    }
 
     // Semantic-primitive judgment caps: register each Op under its canonical
     // cap URN (the same URNs advertised by semantic::semantic_caps()).
@@ -1197,19 +1248,12 @@ async fn main() -> Result<()> {
         });
     }
 
-    // decimate-sequence: drop items from a sequence at stride N.
-    // Single op handles every input/output media because the cap
-    // URN's in/out are both `media:` (the wildcard).
-    {
-        let urn = capdag::CapUrnBuilder::new()
-            .marker("decimate-sequence")
-            .in_spec("media:")
-            .out_spec("media:")
-            .effect(capdag::CapEffect::None)
-            .build()
-            .expect("decimate-sequence URN");
-        runtime.register_op(&urn.to_string(), || Box::new(DecimateSequenceOp));
-    }
+    runtime
+}
+
+#[tokio::main]
+async fn main() -> Result<()> {
+    let runtime = runtime_for(build_manifest(), &embedded_media());
 
     if let Err(e) = runtime.run().await {
         tracing::error!(target: "datacartridge", "Runtime error: {}", e);
@@ -2514,6 +2558,60 @@ mod tests {
         }
     }
 
+    // TEST8484: save-as-txt labels what it writes with the `.txt` kind its bytes
+    // read back as, refusing none: prose content is prose, digitized prose is a
+    // `.txt` of prose (where a text came from is not in its bytes), and pip
+    // requirements content, or any content pip requirements' pattern matches, is
+    // pip requirements. Each label lies inside what the cap declares.
+    #[test]
+    fn test8484_save_as_txt_labels_what_its_bytes_read_back_as() {
+        let manifest = build_manifest();
+        let cap = embedded_cap(&manifest, "save-as-txt");
+        let kinds = written_kinds(&cap, &embedded_media());
+        let prose = "media:enc=utf8;ext=txt;text=prose";
+        let pip = "media:enc=utf8;ext=txt;text=pip-requirements";
+        for (what, content, label) in [
+            ("prose", "It was a bright cold day in April.\n", prose),
+            ("digitized prose", "STOP\n", prose),
+            ("a list of bare words", "numpy\npandas\n", prose),
+            ("an empty text", "", prose),
+            ("pip requirements", "requests==2.31.0\n", pip),
+            ("pip requirements with options and comments", "# web\n-r base.txt\nflask>=3.0,<4\n", pip),
+        ] {
+            let written = read_back(content.as_bytes(), &kinds)
+                .unwrap_or_else(|e| panic!("save-as-txt must write {what}: {e}"));
+            assert_eq!(written, capdag::MediaUrn::from_string(label).unwrap(), "{what} is labelled '{written}'");
+            assert!(cap.urn.declared_output_holds(&written).unwrap(), "{written} is inside what save-as-txt declares");
+        }
+    }
+
+    // TEST8485: save-as-txt's embedded cap carries the prose and pip
+    // requirements definitions, at the manifest's versions: pip requirements
+    // with its content pattern, prose with no rules.
+    #[test]
+    fn test8485_save_as_txt_is_held_with_the_prose_and_pip_requirements_definitions() {
+        let media = embedded_media();
+        let held = |urn: &str| {
+            let wanted = capdag::MediaUrn::from_string(urn).unwrap();
+            media
+                .iter()
+                .find(|def| capdag::MediaUrn::from_string(&def.urn).is_ok_and(|u| u.is_equivalent(&wanted)))
+                .unwrap_or_else(|| panic!("the embedded media definitions hold '{urn}'"))
+        };
+        for urn in [
+            "media:enc=utf8;text=prose",
+            "media:enc=utf8;text=pip-requirements",
+            "media:enc=utf8;ext=txt;text=prose",
+            "media:enc=utf8;ext=txt;text=pip-requirements",
+        ] {
+            assert!(held(urn).version >= 1, "{urn} is held at the version its manifest pins");
+        }
+        let pip = held("media:enc=utf8;ext=txt;text=pip-requirements");
+        assert!(pip.validation.as_ref().is_some_and(|rules| rules.pattern.is_some()), "pip requirements is proven by a pattern");
+        let prose = held("media:enc=utf8;ext=txt;text=prose");
+        assert!(!prose.validation.as_ref().is_some_and(|rules| rules.declares_rules()), "prose is the .txt's presumption");
+    }
+
     // TEST7313: a request for the JSON↔YAML conversions, which carries the published caps'
     // json-to-yaml and yaml-to-json markers, finds a handler, and every conversion is handled
     // under its embedded definition's URN.
@@ -3036,76 +3134,75 @@ mod tests {
         assert!(got.is_empty());
     }
 
-    /// The cap manifest declares `save-as-txt` with a specific URN
-    /// shape; `main()` registers the op's runtime handler under
-    /// the URN built from the same parts. If those two strings
-    /// diverge, the planner accepts the cap but the runtime has
-    /// no dispatch entry — and the cartridge silently fails the
-    /// first time a user invokes it.
-    ///
-    /// This test reconstructs both URNs exactly the way each
-    /// site builds them and asserts byte equality. A future
-    /// refactor that touches one site without the other surfaces
-    /// here at compile/test time rather than at runtime.
+    // TEST8481: every cap of the embedded manifest is served under its own URN — the
+    // five ops found by alias among them — and a step answers whatever URN its embedded
+    // definition has: with a snapshot whose save-as-txt definition has another URN,
+    // save-as-txt is served under that URN.
     #[test]
-    fn test0051_save_as_txt_manifest_and_runtime_urn_agree() {
-        let manifest_urn = capdag::CapUrnBuilder::new()
-            .marker("save-as-txt")
-            .in_spec("media:enc=utf8;ext=txt;plain-text")
-            .out_spec("media:enc=utf8;ext=txt;plain-text")
-            .build()
-            .expect("save-as-txt manifest URN")
-            .to_string();
-        let runtime_urn = capdag::CapUrnBuilder::new()
-            .marker("save-as-txt")
-            .in_spec("media:enc=utf8;ext=txt;plain-text")
-            .out_spec("media:enc=utf8;ext=txt;plain-text")
-            .build()
-            .expect("save-as-txt runtime URN")
-            .to_string();
-        assert_eq!(
-            manifest_urn, runtime_urn,
-            "save-as-txt cap manifest URN must match the runtime registration URN \
-             — divergence means cartridge silently fails dispatch on first invocation"
-        );
-        // Also assert the canonical form so a tag-order
-        // regression in CapUrnBuilder surfaces here. This is the
-        // string the engine's LiveCapFab will look up against the
-        // catalog; the catalog's `save-as-txt` entry is hashed on
-        // exactly this string.
-        assert_eq!(
-            manifest_urn,
-            r#"cap:in="media:enc=utf8;ext=txt;plain-text";out="media:enc=utf8;ext=txt;plain-text";save-as-txt"#,
-            "canonical save-as-txt URN drifted — catalog lookups will 404"
-        );
+    fn test8481_every_embedded_cap_is_served_under_its_own_urn() {
+        let served_under = |runtime: &capdag::CartridgeRuntime, urn: &str| -> String {
+            runtime
+                .find_handler_with_pattern(urn)
+                .expect("an embedded cap URN parses")
+                .unwrap_or_else(|| panic!("no op serves the embedded cap '{urn}'"))
+                .0
+        };
+        let manifest = build_manifest();
+        let runtime = runtime_for(build_manifest(), &embedded_media());
+        for cap in manifest.all_caps() {
+            let urn = cap.urn_string();
+            let pattern = served_under(&runtime, &urn);
+            assert!(
+                capdag::CapUrn::from_string(&pattern).unwrap().is_equivalent(&cap.urn),
+                "'{urn}' is served under '{pattern}', not its own URN"
+            );
+        }
+        for alias in ["save-as-txt", "repair-json", "repair-csv", "edit-records", "decimate-sequence"] {
+            let urn = embedded_cap(&manifest, alias).urn_string();
+            assert_eq!(served_under(&runtime, &urn), urn, "{alias}");
+        }
+
+        let mut snapshots: Vec<serde_json::Value> = serde_json::from_str(CAP_SNAPSHOTS).unwrap();
+        let save = snapshots
+            .iter_mut()
+            .find(|cap| cap["aliases"].as_array().unwrap().iter().any(|a| a == "save-as-txt"))
+            .expect("the snapshots hold save-as-txt");
+        let moved = format!("{};moved", save["urn"].as_str().unwrap());
+        save["urn"] = serde_json::Value::String(moved.clone());
+        let moved_manifest = manifest_of(&serde_json::to_string(&snapshots).unwrap());
+        let moved_urn = embedded_cap(&moved_manifest, "save-as-txt").urn_string();
+        let runtime = runtime_for(moved_manifest, &embedded_media());
+        assert_eq!(served_under(&runtime, &moved_urn), moved_urn, "save-as-txt follows its definition's URN");
     }
 
-    /// The save-as-txt cap is registered in the manifest builder
-    /// (`build_manifest`). Verify it's actually present there with
-    /// the right shape — input urn, output urn, command. A
-    /// regression that drops the cap from the manifest would
-    /// remove it from the cartridge's cap-graph contribution
-    /// entirely, and the planner would never reach a `.txt`
-    /// target via this cartridge.
+    // TEST8482: an alias the embedded definitions do not hold fails at start, naming it.
+    #[test]
+    fn test8482_an_alias_no_embedded_definition_has_fails_naming_it() {
+        let snapshots: Vec<serde_json::Value> = serde_json::from_str::<Vec<serde_json::Value>>(CAP_SNAPSHOTS)
+            .unwrap()
+            .into_iter()
+            .filter(|cap| !cap["aliases"].as_array().unwrap().iter().any(|a| a == "repair-csv"))
+            .collect();
+        let manifest = manifest_of(&serde_json::to_string(&snapshots).unwrap());
+        let refused = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| runtime_for(manifest, &embedded_media())))
+            .expect_err("a runtime without repair-csv's definition must not start");
+        let message = refused
+            .downcast_ref::<String>()
+            .cloned()
+            .expect("the refusal is a message");
+        assert!(message.contains("'repair-csv'"), "{message}");
+    }
+
+    /// The save-as-txt cap is in the manifest with the shape the fabric gives it: prose
+    /// or pip requirements content in, the `.txt` detection reads back out.
     #[test]
     fn test0052_save_as_txt_cap_present_in_manifest() {
         let manifest = build_manifest();
-        let group = manifest
-            .cap_groups
-            .iter()
-            .find(|g| g.name == "data-formats")
-            .expect("data-formats cap group must exist");
-        let cap = group
-            .caps
-            .iter()
-            .find(|c| {
-                let urn = c.urn.to_string();
-                urn.contains("save-as-txt")
-            })
-            .expect("save-as-txt cap must be present in data-formats group");
-        assert_eq!(cap.urn.in_spec(), "media:enc=utf8;ext=txt;plain-text");
-        assert_eq!(cap.urn.out_spec(), "media:enc=utf8;ext=txt;plain-text");
-        assert!(cap.has_alias("save-as-txt"), "save-as-txt cap must carry its fabric alias");
+        let cap = embedded_cap(&manifest, "save-as-txt");
+        let content = capdag::MediaUrn::from_string("media:enc=utf8;text=prose|pip-requirements;!ext").unwrap();
+        let file = capdag::MediaUrn::from_string("media:enc=utf8;ext=txt;text=prose|pip-requirements").unwrap();
+        assert_eq!(cap.urn.in_spec(), content.to_string());
+        assert_eq!(cap.urn.out_spec(), file.to_string());
     }
 
     // TEST309: the caps that generate with the constrained-generation peer share one pool of
