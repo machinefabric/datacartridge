@@ -1,7 +1,7 @@
 [
   {
-    "urn": "cap:ask;constrained;in=\"media:enc=utf8;plain-text\";language=en;out=\"media:enc=utf8;fmt=json;record;semantic-judgment\"",
-    "version": 7,
+    "urn": "cap:ask;constrained;in=\"media:enc=utf8;text=prose\";language=en;out=\"media:enc=utf8;fmt=json;record;semantic-judgment\"",
+    "version": 8,
     "title": "Ask (Grounded Question Answering) (Constrained, English)",
     "aliases": [
       "ask-en"
@@ -20,14 +20,14 @@
     ],
     "args": [
       {
-        "media_urn": "media:enc=utf8;plain-text",
+        "media_urn": "media:enc=utf8;text=prose",
         "name": "input",
         "required": true,
         "is_sequence": false,
         "streaming": false,
         "sources": [
           {
-            "stdin": "media:enc=utf8;plain-text"
+            "stdin": "media:enc=utf8;text=prose"
           },
           {
             "position": 0
@@ -201,8 +201,8 @@
     ]
   },
   {
-    "urn": "cap:classify;constrained;in=\"media:enc=utf8;plain-text\";language=en;out=\"media:enc=utf8;fmt=json;record;semantic-judgment\"",
-    "version": 7,
+    "urn": "cap:classify;constrained;in=\"media:enc=utf8;text=prose\";language=en;out=\"media:enc=utf8;fmt=json;record;semantic-judgment\"",
+    "version": 8,
     "title": "Classify (Closed-Set Labeling) (Constrained, English)",
     "aliases": [
       "classify-en"
@@ -221,14 +221,14 @@
     ],
     "args": [
       {
-        "media_urn": "media:enc=utf8;plain-text",
+        "media_urn": "media:enc=utf8;text=prose",
         "name": "input",
         "required": true,
         "is_sequence": false,
         "streaming": false,
         "sources": [
           {
-            "stdin": "media:enc=utf8;plain-text"
+            "stdin": "media:enc=utf8;text=prose"
           },
           {
             "position": 0
@@ -2199,8 +2199,8 @@
     ]
   },
   {
-    "urn": "cap:constrained;explain;in=\"media:enc=utf8;plain-text\";language=en;out=\"media:enc=utf8;fmt=json;record;semantic-judgment\"",
-    "version": 7,
+    "urn": "cap:constrained;explain;in=\"media:enc=utf8;text=prose\";language=en;out=\"media:enc=utf8;fmt=json;record;semantic-judgment\"",
+    "version": 8,
     "title": "Explain (Root-Cause Hypothesis) (Constrained, English)",
     "aliases": [
       "explain-en"
@@ -2219,14 +2219,14 @@
     ],
     "args": [
       {
-        "media_urn": "media:enc=utf8;plain-text",
+        "media_urn": "media:enc=utf8;text=prose",
         "name": "input",
         "required": true,
         "is_sequence": false,
         "streaming": false,
         "sources": [
           {
-            "stdin": "media:enc=utf8;plain-text"
+            "stdin": "media:enc=utf8;text=prose"
           },
           {
             "position": 0
@@ -2400,14 +2400,14 @@
     ]
   },
   {
-    "urn": "cap:constrained;extract;in=\"media:enc=utf8;plain-text\";language=en;out=\"media:enc=utf8;fmt=json;record;semantic-judgment\"",
-    "version": 7,
+    "urn": "cap:constrained;extract;in=\"media:enc=utf8;text=prose\";language=en;out=\"media:enc=utf8;fmt=json;record;semantic-judgment\"",
+    "version": 8,
     "title": "Extract (Schema-Guided Extraction) (Constrained, English)",
     "aliases": [
       "extract-en"
     ],
     "cap_description": "Extract structured fields from messy content into a caller-supplied JSON schema, wrapped in the judgment envelope",
-    "documentation": "## Purpose\n\n`cat invoice.txt | extract --schema invoice.schema.json`: pulls the fields your schema describes out of messy content. The judgment-envelope generalization of [Generate JSON](https://capdag.com/browse/cap:constrained;generate-json;in=\"media:enc=utf8;plain-text\";language=en;out=\"media:enc=utf8;fmt=json;record\"): the extracted instance lands in the envelope's `result` field, so extraction confidence and ambiguity notes are first-class — and the WHOLE response (instance and envelope) is token-level constrained.\n\nPart of the semantic-primitive cap family (docs/semantic-primitives.md).\n\n## Inputs\n\n- The content to extract from (stdin or first positional argument).\n- `--schema`: the JSON Schema the `result` field must validate against.\n\n## Outputs\n\nA semantic-judgment record: `{\"result\": <instance matching your schema>, \"confidence\": <0.0-1.0>, \"reason\": \"<anything ambiguous or missing>\"}`.\n\n## Notes\n\n- Extraction is faithful by contract: only what the content states is extracted — absent values are omitted or null where the schema permits, never invented.\n- Judgments are deterministic (law P4).",
+    "documentation": "## Purpose\n\n`cat invoice.txt | extract --schema invoice.schema.json`: pulls the fields your schema describes out of messy content. The judgment-envelope generalization of [Generate JSON](https://capdag.com/browse/cap:constrained;generate-json;in=\"media:enc=utf8;text=prose\";language=en;out=\"media:enc=utf8;fmt=json;record\"): the extracted instance lands in the envelope's `result` field, so extraction confidence and ambiguity notes are first-class — and the WHOLE response (instance and envelope) is token-level constrained.\n\nPart of the semantic-primitive cap family (docs/semantic-primitives.md).\n\n## Inputs\n\n- The content to extract from (stdin or first positional argument).\n- `--schema`: the JSON Schema the `result` field must validate against.\n\n## Outputs\n\nA semantic-judgment record: `{\"result\": <instance matching your schema>, \"confidence\": <0.0-1.0>, \"reason\": \"<anything ambiguous or missing>\"}`.\n\n## Notes\n\n- Extraction is faithful by contract: only what the content states is extracted — absent values are omitted or null where the schema permits, never invented.\n- Judgments are deterministic (law P4).",
     "dims": [
       {
         "dim": "constrained",
@@ -2420,14 +2420,14 @@
     ],
     "args": [
       {
-        "media_urn": "media:enc=utf8;plain-text",
+        "media_urn": "media:enc=utf8;text=prose",
         "name": "input",
         "required": true,
         "is_sequence": false,
         "streaming": false,
         "sources": [
           {
-            "stdin": "media:enc=utf8;plain-text"
+            "stdin": "media:enc=utf8;text=prose"
           },
           {
             "position": 0
@@ -2601,15 +2601,15 @@
     ]
   },
   {
-    "urn": "cap:constrained;generate-json;in=\"media:enc=utf8;plain-text\";language=en;out=\"media:enc=utf8;fmt=json;record\"",
-    "version": 7,
+    "urn": "cap:constrained;generate-json;in=\"media:enc=utf8;text=prose\";language=en;out=\"media:enc=utf8;fmt=json;record\"",
+    "version": 8,
     "title": "Generate JSON (Constrained, English)",
     "aliases": [
       "generate-json-en",
       "generate-json"
     ],
     "cap_description": "Generate JSON from text content, constrained to validate against a caller-supplied JSON schema.",
-    "documentation": "## Purpose\n\nRuns constrained LLM generation over the supplied content to produce a JSON\nobject that validates against the supplied JSON schema. Token-level schema\nenforcement (via LLGuidance on the GGUF backend) guarantees the output parses\nand satisfies the schema — downstream code can `serde_json::from_str::<T>` or\nits equivalent without defensive error handling.\n\n## Inputs\n\n- Content to analyze — plain text (the cap's stdin-flowing input).\n- `--schema`: a JSON Schema object describing the required output shape.\n- Language code (default: `en`).\n- A model spec (defaults to `unsloth/Qwen3-4B-Instruct-2507-GGUF` Q4_K_M, the smallest model that answered every judgment test correctly).\n\n## Outputs\n\nA JSON object conforming to the supplied schema.\n\n## Notes\n\n- The output schema is supplied per-call, not looked up from any registry.\n  Callers who want a fixed-shape \"named query\" endpoint should define their\n  own cap that wraps this one with a baked-in schema.\n- Constraint enforcement is at the token-sampling level — the model cannot\n  emit tokens that would violate the schema.\n- See also: [Make a Decision](https://capdag.com/browse/cap:constrained;in=\"media:enc=utf8;plain-text\";language=en;make-decision;out=\"media:decision;enc=utf8;fmt=json;record\")\n  and [Make Multiple Decisions](https://capdag.com/browse/cap:constrained;in=\"media:enc=utf8;plain-text\";language=en;make-multiple-decisions;out=\"media:decision;enc=utf8;fmt=json;record\")\n  for fixed-shape boolean classification caps.",
+    "documentation": "## Purpose\n\nRuns constrained LLM generation over the supplied content to produce a JSON\nobject that validates against the supplied JSON schema. Token-level schema\nenforcement (via LLGuidance on the GGUF backend) guarantees the output parses\nand satisfies the schema — downstream code can `serde_json::from_str::<T>` or\nits equivalent without defensive error handling.\n\n## Inputs\n\n- Content to analyze — plain text (the cap's stdin-flowing input).\n- `--schema`: a JSON Schema object describing the required output shape.\n- Language code (default: `en`).\n- A model spec (defaults to `unsloth/Qwen3-4B-Instruct-2507-GGUF` Q4_K_M, the smallest model that answered every judgment test correctly).\n\n## Outputs\n\nA JSON object conforming to the supplied schema.\n\n## Notes\n\n- The output schema is supplied per-call, not looked up from any registry.\n  Callers who want a fixed-shape \"named query\" endpoint should define their\n  own cap that wraps this one with a baked-in schema.\n- Constraint enforcement is at the token-sampling level — the model cannot\n  emit tokens that would violate the schema.\n- See also: [Make a Decision](https://capdag.com/browse/cap:constrained;in=\"media:enc=utf8;text=prose\";language=en;make-decision;out=\"media:decision;enc=utf8;fmt=json;record\")\n  and [Make Multiple Decisions](https://capdag.com/browse/cap:constrained;in=\"media:enc=utf8;text=prose\";language=en;make-multiple-decisions;out=\"media:decision;enc=utf8;fmt=json;record\")\n  for fixed-shape boolean classification caps.",
     "dims": [
       {
         "dim": "constrained",
@@ -2622,14 +2622,14 @@
     ],
     "args": [
       {
-        "media_urn": "media:enc=utf8;plain-text",
+        "media_urn": "media:enc=utf8;text=prose",
         "name": "input",
         "required": true,
         "is_sequence": false,
         "streaming": false,
         "sources": [
           {
-            "stdin": "media:enc=utf8;plain-text"
+            "stdin": "media:enc=utf8;text=prose"
           },
           {
             "position": 0
@@ -2845,14 +2845,14 @@
     ]
   },
   {
-    "urn": "cap:constrained;in=\"media:enc=utf8;plain-text\";language=en;make-decision;out=\"media:decision;enc=utf8;fmt=json;record\"",
-    "version": 8,
+    "urn": "cap:constrained;in=\"media:enc=utf8;text=prose\";language=en;make-decision;out=\"media:decision;enc=utf8;fmt=json;record\"",
+    "version": 9,
     "title": "Make a Decision (Constrained, English)",
     "aliases": [
       "make-decision-en"
     ],
     "cap_description": "Make a single binary (yes/no, true/false) decision based on content and a question",
-    "documentation": "## Purpose\n\nClassifies content against a single yes/no question using constrained LLM generation, guaranteeing a structured JSON boolean output. Use this for routing, filtering, and classification steps in pipelines where downstream code expects a machine-readable true/false value.\n\n## Inputs\n\n- Content to analyze (text).\n- A binary question about that content (e.g. \"Does this document contain personally identifiable information?\").\n- Language code (default: `en`).\n- An optional content-length bound (default 0 = whole content; the backend auto-sizes its context window to the prompt, so nothing needs to \"fit\").\n- Confidence threshold (default 0.7) — decisions below this threshold may be flagged.\n- A model spec (defaults to `unsloth/Qwen3-4B-Instruct-2507-GGUF` Q4_K_M, the smallest model that answered every judgment test correctly).\n\n## Outputs\n\nA JSON record with a `value` boolean field and a confidence score.\n\n## Notes\n\n- Output is guaranteed to be valid JSON (via LLGuidance constraint) — no parsing of free-form text required.\n- For multiple simultaneous questions against the same content, use [Make Multiple Decisions](https://capdag.com/browse/cap:constrained;in=\"media:enc=utf8;plain-text\";language=en;make-multiple-decisions;out=\"media:decision;enc=utf8;fmt=json;record\") to avoid redundant model loads.\n- For decisions with natural-language explanations, run an LLM-inference cap directly (the `inference-*-en` orchestrator caps were removed; use `cap:llm-text-generation-*` plus your own prompt).",
+    "documentation": "## Purpose\n\nClassifies content against a single yes/no question using constrained LLM generation, guaranteeing a structured JSON boolean output. Use this for routing, filtering, and classification steps in pipelines where downstream code expects a machine-readable true/false value.\n\n## Inputs\n\n- Content to analyze (text).\n- A binary question about that content (e.g. \"Does this document contain personally identifiable information?\").\n- Language code (default: `en`).\n- An optional content-length bound (default 0 = whole content; the backend auto-sizes its context window to the prompt, so nothing needs to \"fit\").\n- Confidence threshold (default 0.7) — decisions below this threshold may be flagged.\n- A model spec (defaults to `unsloth/Qwen3-4B-Instruct-2507-GGUF` Q4_K_M, the smallest model that answered every judgment test correctly).\n\n## Outputs\n\nA JSON record with a `value` boolean field and a confidence score.\n\n## Notes\n\n- Output is guaranteed to be valid JSON (via LLGuidance constraint) — no parsing of free-form text required.\n- For multiple simultaneous questions against the same content, use [Make Multiple Decisions](https://capdag.com/browse/cap:constrained;in=\"media:enc=utf8;text=prose\";language=en;make-multiple-decisions;out=\"media:decision;enc=utf8;fmt=json;record\") to avoid redundant model loads.\n- For decisions with natural-language explanations, run an LLM-inference cap directly (the `inference-*-en` orchestrator caps were removed; use `cap:llm-text-generation-*` plus your own prompt).",
     "dims": [
       {
         "dim": "constrained",
@@ -2865,14 +2865,14 @@
     ],
     "args": [
       {
-        "media_urn": "media:enc=utf8;plain-text",
+        "media_urn": "media:enc=utf8;text=prose",
         "name": "input",
         "required": true,
         "is_sequence": false,
         "streaming": false,
         "sources": [
           {
-            "stdin": "media:enc=utf8;plain-text"
+            "stdin": "media:enc=utf8;text=prose"
           },
           {
             "position": 0
@@ -3087,14 +3087,14 @@
     ]
   },
   {
-    "urn": "cap:constrained;in=\"media:enc=utf8;plain-text\";language=en;make-multiple-decisions;out=\"media:decision;enc=utf8;fmt=json;record\"",
-    "version": 8,
+    "urn": "cap:constrained;in=\"media:enc=utf8;text=prose\";language=en;make-multiple-decisions;out=\"media:decision;enc=utf8;fmt=json;record\"",
+    "version": 9,
     "title": "Make Multiple Decisions (Constrained, English)",
     "aliases": [
       "make-multiple-decisions-en"
     ],
     "cap_description": "Make multiple binary (yes/no, true/false) decisions based on content and multiple questions",
-    "documentation": "## Purpose\n\nClassifies content against multiple yes/no questions in a single model call using constrained LLM generation. More efficient than calling [Make a Decision](https://capdag.com/browse/cap:constrained;in=\"media:enc=utf8;plain-text\";language=en;make-decision;out=\"media:decision;enc=utf8;fmt=json;record\") repeatedly when you have several questions about the same document.\n\n## Inputs\n\n- Content to analyze (text).\n- A sequence of binary questions (one per line, passed as a multi-value argument). All questions are evaluated against the same content in one inference pass.\n- Language code (default: `en`).\n- An optional content-length bound (default 0 = whole content).\n- Confidence threshold (default 0.7).\n- A model spec (defaults to `unsloth/Qwen3-4B-Instruct-2507-GGUF` Q4_K_M, the smallest model that answered every judgment test correctly).\n\n## Outputs\n\nA sequence of JSON records, one per question, each containing a question identifier and a boolean `value`.\n\n## Notes\n\n- Output order matches the input question order.\n- All questions share the same content context in a single inference call, which is significantly more efficient than one call per question.\n- Output is guaranteed structured JSON via LLGuidance constraint.",
+    "documentation": "## Purpose\n\nClassifies content against multiple yes/no questions in a single model call using constrained LLM generation. More efficient than calling [Make a Decision](https://capdag.com/browse/cap:constrained;in=\"media:enc=utf8;text=prose\";language=en;make-decision;out=\"media:decision;enc=utf8;fmt=json;record\") repeatedly when you have several questions about the same document.\n\n## Inputs\n\n- Content to analyze (text).\n- A sequence of binary questions (one per line, passed as a multi-value argument). All questions are evaluated against the same content in one inference pass.\n- Language code (default: `en`).\n- An optional content-length bound (default 0 = whole content).\n- Confidence threshold (default 0.7).\n- A model spec (defaults to `unsloth/Qwen3-4B-Instruct-2507-GGUF` Q4_K_M, the smallest model that answered every judgment test correctly).\n\n## Outputs\n\nA sequence of JSON records, one per question, each containing a question identifier and a boolean `value`.\n\n## Notes\n\n- Output order matches the input question order.\n- All questions share the same content context in a single inference call, which is significantly more efficient than one call per question.\n- Output is guaranteed structured JSON via LLGuidance constraint.",
     "dims": [
       {
         "dim": "constrained",
@@ -3107,14 +3107,14 @@
     ],
     "args": [
       {
-        "media_urn": "media:enc=utf8;plain-text",
+        "media_urn": "media:enc=utf8;text=prose",
         "name": "input",
         "required": true,
         "is_sequence": false,
         "streaming": false,
         "sources": [
           {
-            "stdin": "media:enc=utf8;plain-text"
+            "stdin": "media:enc=utf8;text=prose"
           },
           {
             "position": 0
@@ -3329,8 +3329,8 @@
     ]
   },
   {
-    "urn": "cap:constrained;in=\"media:enc=utf8;plain-text\";language=en;normalize;out=\"media:enc=utf8;fmt=json;record;semantic-judgment\"",
-    "version": 7,
+    "urn": "cap:constrained;in=\"media:enc=utf8;text=prose\";language=en;normalize;out=\"media:enc=utf8;fmt=json;record;semantic-judgment\"",
+    "version": 8,
     "title": "Normalize (Entity Canonicalization) (Constrained, English)",
     "aliases": [
       "normalize-en"
@@ -3349,14 +3349,14 @@
     ],
     "args": [
       {
-        "media_urn": "media:enc=utf8;plain-text",
+        "media_urn": "media:enc=utf8;text=prose",
         "name": "input",
         "required": true,
         "is_sequence": false,
         "streaming": false,
         "sources": [
           {
-            "stdin": "media:enc=utf8;plain-text"
+            "stdin": "media:enc=utf8;text=prose"
           },
           {
             "position": 0
@@ -3619,8 +3619,8 @@
     ]
   },
   {
-    "urn": "cap:constrained;in=\"media:enc=utf8;plain-text\";language=en;out=\"media:enc=utf8;fmt=json;record;semantic-judgment\";route",
-    "version": 7,
+    "urn": "cap:constrained;in=\"media:enc=utf8;text=prose\";language=en;out=\"media:enc=utf8;fmt=json;record;semantic-judgment\";route",
+    "version": 8,
     "title": "Route (Dispatch Judgment) (Constrained, English)",
     "aliases": [
       "route-en"
@@ -3639,14 +3639,14 @@
     ],
     "args": [
       {
-        "media_urn": "media:enc=utf8;plain-text",
+        "media_urn": "media:enc=utf8;text=prose",
         "name": "input",
         "required": true,
         "is_sequence": false,
         "streaming": false,
         "sources": [
           {
-            "stdin": "media:enc=utf8;plain-text"
+            "stdin": "media:enc=utf8;text=prose"
           },
           {
             "position": 0
@@ -3820,14 +3820,14 @@
     ]
   },
   {
-    "urn": "cap:constrained;in=\"media:enc=utf8;plain-text\";language=en;out=\"media:enc=utf8;fmt=json;record;semantic-judgment\";same",
-    "version": 7,
+    "urn": "cap:constrained;in=\"media:enc=utf8;text=prose\";language=en;out=\"media:enc=utf8;fmt=json;record;semantic-judgment\";same",
+    "version": 8,
     "title": "Same (Semantic Equivalence) (Constrained, English)",
     "aliases": [
       "same-en"
     ],
     "cap_description": "Judge whether two items refer to the same thing, with confidence and rationale",
-    "documentation": "## Purpose\n\nThe semantic `cmp`: decides whether two items refer to the same real-world thing — not whether they are textually equal. `same --context \"company names in invoices\" \"OpenAI LLC\" \"Open AI\"` returns `{\"same\": true, \"confidence\": 0.94, \"reason\": \"spacing/legal suffix variation\"}`. Use it in loops and joins wherever fuzzy identity matters: entity deduplication, record matching, reconciliation.\n\nThe first of the semantic-primitive cap family (see docs/semantic-primitives.md): Unix-style stdin→transform→stdout tools whose transform is a machine judgment with a guaranteed structured shape.\n\n## Inputs\n\n- The first item (stdin or first positional argument).\n- The second item (second positional argument).\n- An optional `--context` framing what \"the same\" means here (e.g. \"company names on invoices\"). One sentence; it configures the judgment, it is not a conversation.\n- A model spec (defaults to the offline-travel-kit GGUF LLM).\n\n## Outputs\n\nA semantic-judgment record: `{\"same\": <bool>, \"confidence\": <0.0-1.0>, \"reason\": \"<one sentence>\"}`. The shape is guaranteed by token-level constrained generation (LLGuidance) — downstream code parses it without error handling for malformed text.\n\n## Notes\n\n- Judgment caps are deterministic by default (temperature 0 semantics at the backend; law P4 in the design doc): the same items, context, and model produce the same judgment.\n- Spelling variants, abbreviations, legal suffixes, and formatting differences do not make two references to one thing different; two genuinely different things are not the same however similar they look. The `reason` field names the decisive evidence.\n- Served by the engine's generative-text cartridge over constrained GGUF inference (like [Make a Decision](https://capdag.com/browse/cap:constrained;in=\"media:enc=utf8;plain-text\";language=en;make-decision;out=\"media:decision;enc=utf8;fmt=json;record\")).",
+    "documentation": "## Purpose\n\nThe semantic `cmp`: decides whether two items refer to the same real-world thing — not whether they are textually equal. `same --context \"company names in invoices\" \"OpenAI LLC\" \"Open AI\"` returns `{\"same\": true, \"confidence\": 0.94, \"reason\": \"spacing/legal suffix variation\"}`. Use it in loops and joins wherever fuzzy identity matters: entity deduplication, record matching, reconciliation.\n\nThe first of the semantic-primitive cap family (see docs/semantic-primitives.md): Unix-style stdin→transform→stdout tools whose transform is a machine judgment with a guaranteed structured shape.\n\n## Inputs\n\n- The first item (stdin or first positional argument).\n- The second item (second positional argument).\n- An optional `--context` framing what \"the same\" means here (e.g. \"company names on invoices\"). One sentence; it configures the judgment, it is not a conversation.\n- A model spec (defaults to the offline-travel-kit GGUF LLM).\n\n## Outputs\n\nA semantic-judgment record: `{\"same\": <bool>, \"confidence\": <0.0-1.0>, \"reason\": \"<one sentence>\"}`. The shape is guaranteed by token-level constrained generation (LLGuidance) — downstream code parses it without error handling for malformed text.\n\n## Notes\n\n- Judgment caps are deterministic by default (temperature 0 semantics at the backend; law P4 in the design doc): the same items, context, and model produce the same judgment.\n- Spelling variants, abbreviations, legal suffixes, and formatting differences do not make two references to one thing different; two genuinely different things are not the same however similar they look. The `reason` field names the decisive evidence.\n- Served by the engine's generative-text cartridge over constrained GGUF inference (like [Make a Decision](https://capdag.com/browse/cap:constrained;in=\"media:enc=utf8;text=prose\";language=en;make-decision;out=\"media:decision;enc=utf8;fmt=json;record\")).",
     "dims": [
       {
         "dim": "constrained",
@@ -3840,14 +3840,14 @@
     ],
     "args": [
       {
-        "media_urn": "media:enc=utf8;plain-text",
+        "media_urn": "media:enc=utf8;text=prose",
         "name": "input",
         "required": true,
         "is_sequence": false,
         "streaming": false,
         "sources": [
           {
-            "stdin": "media:enc=utf8;plain-text"
+            "stdin": "media:enc=utf8;text=prose"
           },
           {
             "position": 0
@@ -4376,37 +4376,37 @@
     ]
   },
   {
-    "urn": "cap:in=\"media:enc=utf8;ext=txt;plain-text\";out=\"media:enc=utf8;ext=txt;plain-text\";save-as-txt",
-    "version": 6,
-    "title": "Save as Plain Text",
+    "urn": "cap:in=\"media:enc=utf8;!ext;text=pip-requirements|prose\";out=\"media:enc=utf8;ext=txt;text=pip-requirements|prose\";save-as-txt",
+    "version": 7,
+    "title": "Save as Text",
     "aliases": [
       "save-as-txt"
     ],
-    "cap_description": "Persist a finalised plain-text value as a `.txt` file. Bytes pass through unchanged.",
-    "documentation": "## Purpose\n\nTerminal cap for finalised plain text. The input must already carry the\n`plain-text` marker — caps that produce user-facing prose (LLM text-generation,\nOCR's digitized text, summarisation) declare `media:enc=utf8;ext=txt;plain-text` as\ntheir `out`, and this cap is the registered terminal that writes such values to\ndisk as `.txt`.\n\nThe narrow `in` is intentional. An earlier version accepted `media:enc=utf8`,\nwhich polluted the planner's recommended-paths surface — every text-producing\ncap (PDF page extractor, JSON-as-text adapter, prompt loader) became a feeder\nfor `.txt` persistence even when the result wasn't meaningful prose. The\n`plain-text` marker is an explicit \"yes, this is finished text suitable for a\n`.txt` file\" opt-in.\n\n## Inputs\n\n- `media:enc=utf8;ext=txt;plain-text` — finalised plain-text bytes.\n\n## Outputs\n\nThe same bytes, same URN. The cap is a relabel-and-persist; the writer derives\nthe `.txt` extension from the URN's existing `file-type=txt` narrowing.\n\n## Notes\n\n- No conversion. No re-encoding. No content inspection. Byte-for-byte passthrough.\n- To save text from a producer that emits `media:enc=utf8` (not `plain-text`),\n  the producer must be updated to declare the `plain-text` opt-in, OR a\n  format-specific intermediate cap must be inserted to relabel the value.",
+    "cap_description": "Make text a .txt file. The bytes pass through unchanged, and the file is what detection reads back from them: pip requirements when its lines are requirements, else prose. It refuses nothing.",
+    "documentation": "## Purpose\n\nTerminal cap for text: it writes prose or pip requirements content to disk as a\n`.txt` file. The input is content (`!ext`): a value that is already a file is\nnot taken.\n\n## Inputs\n\n- `media:enc=utf8;text=prose|pip-requirements;!ext` — prose, of any kind (a\n  model's answer, digitized text, an image description, a document page), or\n  pip requirements, as content.\n\n## Outputs\n\nThe same bytes, as a `.txt` file, labelled with what detection reads back from\nthem: `media:enc=utf8;ext=txt;text=pip-requirements` when the pip requirements\npattern proves the bytes, else `media:enc=utf8;ext=txt;text=prose`. Whatever the\ntext was said to be, the file is what its bytes prove: where prose came from is\nnot in its bytes, so digitized text or an image description saved as `.txt` is\nprose.\n\n## Notes\n\n- No conversion. No re-encoding. Byte-for-byte passthrough.\n- The save refuses nothing: every text it takes is a `.txt` of some kind.",
     "args": [
       {
-        "media_urn": "media:enc=utf8;ext=txt;plain-text",
+        "media_urn": "media:enc=utf8;text=prose|pip-requirements;!ext",
         "name": "input",
         "required": true,
         "is_sequence": false,
         "streaming": false,
         "sources": [
           {
-            "stdin": "media:enc=utf8;ext=txt;plain-text"
+            "stdin": "media:enc=utf8;text=prose|pip-requirements;!ext"
           },
           {
             "position": 0
           }
         ],
-        "arg_description": "The finalised plain-text value to persist as a `.txt` file"
+        "arg_description": "The text to save as a `.txt` file"
       }
     ],
     "outputs": [
       {
-        "media_urn": "media:enc=utf8;ext=txt;plain-text",
+        "media_urn": "media:enc=utf8;ext=txt;text=prose|pip-requirements",
         "name": "output",
-        "output_description": "The same bytes, persisted as a `.txt` file",
+        "output_description": "The same text, as a `.txt` file: prose or pip requirements, as its bytes read back",
         "optional": false,
         "is_sequence": false,
         "streaming": false
@@ -4604,8 +4604,8 @@
     ]
   },
   {
-    "urn": "cap:constrained;in=\"media:enc=utf8;plain-text\";language=en;out=\"media:enc=utf8;fmt=json;record;semantic-judgment\";score",
-    "version": 7,
+    "urn": "cap:constrained;in=\"media:enc=utf8;text=prose\";language=en;out=\"media:enc=utf8;fmt=json;record;semantic-judgment\";score",
+    "version": 8,
     "title": "Score (Rubric Scoring) (Constrained, English)",
     "aliases": [
       "score-en"
@@ -4624,14 +4624,14 @@
     ],
     "args": [
       {
-        "media_urn": "media:enc=utf8;plain-text",
+        "media_urn": "media:enc=utf8;text=prose",
         "name": "input",
         "required": true,
         "is_sequence": false,
         "streaming": false,
         "sources": [
           {
-            "stdin": "media:enc=utf8;plain-text"
+            "stdin": "media:enc=utf8;text=prose"
           },
           {
             "position": 0
@@ -4819,8 +4819,8 @@
     ]
   },
   {
-    "urn": "cap:constrained;in=\"media:enc=utf8;plain-text\";language=en;out=\"media:enc=utf8;ext=txt;plain-text\";summarize",
-    "version": 7,
+    "urn": "cap:constrained;in=\"media:enc=utf8;text=prose\";language=en;out=\"media:enc=utf8;ext=txt;text=prose\";summarize",
+    "version": 8,
     "title": "Summarize (Purpose-Driven Compression) (Constrained, English)",
     "aliases": [
       "summarize-en"
@@ -4839,14 +4839,14 @@
     ],
     "args": [
       {
-        "media_urn": "media:enc=utf8;plain-text",
+        "media_urn": "media:enc=utf8;text=prose",
         "name": "input",
         "required": true,
         "is_sequence": false,
         "streaming": false,
         "sources": [
           {
-            "stdin": "media:enc=utf8;plain-text"
+            "stdin": "media:enc=utf8;text=prose"
           },
           {
             "position": 0
@@ -5023,7 +5023,7 @@
     ],
     "outputs": [
       {
-        "media_urn": "media:enc=utf8;ext=txt;plain-text",
+        "media_urn": "media:enc=utf8;ext=txt;text=prose",
         "name": "output",
         "output_description": "The purpose-driven summary as plain text",
         "optional": false,
@@ -5033,8 +5033,8 @@
     ]
   },
   {
-    "urn": "cap:constrained;in=\"media:enc=utf8;plain-text\";language=en;out=\"media:enc=utf8;fmt=json;record;semantic-judgment\";verify",
-    "version": 7,
+    "urn": "cap:constrained;in=\"media:enc=utf8;text=prose\";language=en;out=\"media:enc=utf8;fmt=json;record;semantic-judgment\";verify",
+    "version": 8,
     "title": "Verify (Requirements Check) (Constrained, English)",
     "aliases": [
       "verify-en"
@@ -5053,14 +5053,14 @@
     ],
     "args": [
       {
-        "media_urn": "media:enc=utf8;plain-text",
+        "media_urn": "media:enc=utf8;text=prose",
         "name": "input",
         "required": true,
         "is_sequence": false,
         "streaming": false,
         "sources": [
           {
-            "stdin": "media:enc=utf8;plain-text"
+            "stdin": "media:enc=utf8;text=prose"
           },
           {
             "position": 0

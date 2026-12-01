@@ -1,0 +1,2795 @@
+[
+  {
+    "urn": "media:",
+    "version": 2,
+    "media_type": "application/octet-stream",
+    "title": "Any Media",
+    "description": "Identity URN; matches any media value"
+  },
+  {
+    "urn": "media:aligned-series;enc=utf8;fmt=json;list;record",
+    "version": 3,
+    "media_type": "application/json",
+    "title": "Aligned Series (JSON, UTF-8, Record, List)",
+    "profile_uri": "https://capdag.com/schema/aligned-series",
+    "schema": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "time": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "values": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "time",
+          "values"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "description": "Several series side by side on the instants they all have: a JSON array of {time, values}.",
+    "documentation": "## Purpose\nCarries series lined up on their shared instants: each item is an instant and the value of every series then, in the order the series were given.\n\n## When to use\nUse when several series must be read together, for example before a step that compares them value by value.\n\n## Notes\nInstants that any of the series lacks are left out. `values` has one number per input series, in input order.",
+    "dims": [
+      {
+        "dim": "data-format",
+        "value": "json"
+      },
+      {
+        "dim": "encoding",
+        "value": "utf8"
+      },
+      {
+        "dim": "record-marker",
+        "value": "record"
+      },
+      {
+        "dim": "list-marker",
+        "value": "list"
+      }
+    ]
+  },
+  {
+    "urn": "media:batch-size;inference;limit;numeric;operator;task",
+    "version": 2,
+    "media_type": "text/plain",
+    "title": "Batch size for processing (Inference, Limit, Operator, Task, Numeric)",
+    "profile_uri": "https://capdag.com/schema/inference-batch-size",
+    "description": "Batch size for processing",
+    "dims": [
+      {
+        "dim": "settings-domain",
+        "value": "inference"
+      },
+      {
+        "dim": "settings-concern",
+        "value": "limit"
+      },
+      {
+        "dim": "settings-audience",
+        "value": "operator"
+      },
+      {
+        "dim": "settings-scope",
+        "value": "task"
+      },
+      {
+        "dim": "numeric",
+        "value": "numeric"
+      }
+    ],
+    "validation": {
+      "min": 1.0,
+      "max": 8192.0
+    },
+    "metadata": {
+      "data_type": "SETTING_DATA_TYPE_UNSIGNED_INTEGER",
+      "default": 2048,
+      "overridable_by": [
+        "cap",
+        "model",
+        "user"
+      ],
+      "ui_type": "SETTING_UI_TYPE_NUMBER_FIELD"
+    }
+  },
+  {
+    "urn": "media:bool",
+    "version": 4,
+    "media_type": "text/plain",
+    "title": "Boolean",
+    "description": "Boolean primitive (true/false)",
+    "dims": [
+      {
+        "dim": "boolean",
+        "value": "bool"
+      }
+    ]
+  },
+  {
+    "urn": "media:bool;list",
+    "version": 4,
+    "media_type": "text/plain",
+    "title": "List of Booleans",
+    "description": "Boolean primitive (true/false)",
+    "dims": [
+      {
+        "dim": "boolean",
+        "value": "bool"
+      },
+      {
+        "dim": "list-marker",
+        "value": "list"
+      }
+    ]
+  },
+  {
+    "urn": "media:change-how;enc=utf8",
+    "version": 3,
+    "media_type": "text/plain",
+    "title": "Change How (UTF-8)",
+    "profile_uri": "https://capdag.com/schema/change-how",
+    "description": "How a change is measured: percent, log or difference.",
+    "documentation": "## Purpose\nSets how each value is compared with the one so many observations before it.\n\n## When to use\nGive it as an option of the step that names it.\n\n## Notes\n`percent` gives 5 for a 5% rise; `log` the natural log of the ratio; `difference` the value less the earlier one.",
+    "dims": [
+      {
+        "dim": "encoding",
+        "value": "utf8"
+      }
+    ],
+    "validation": {
+      "allowed_values": [
+        "percent",
+        "log",
+        "difference"
+      ]
+    }
+  },
+  {
+    "urn": "media:change-over;integer;numeric",
+    "version": 3,
+    "media_type": "text/plain",
+    "title": "Change Over (Numeric, Integer)",
+    "profile_uri": "https://capdag.com/schema/change-over",
+    "description": "How many observations back a change is measured from.",
+    "documentation": "## Purpose\nSets the distance of a change: 1 compares each value with the one before, 12 on monthly data compares with a year before.\n\n## When to use\nGive it as an option of the step that names it.\n\n## Notes\nA positive whole number. The first so many observations have nothing to compare with and are left out.",
+    "dims": [
+      {
+        "dim": "numeric",
+        "value": "numeric"
+      },
+      {
+        "dim": "number-kind",
+        "value": "integer"
+      }
+    ],
+    "validation": {
+      "min": 1.0,
+      "max": 100000.0
+    }
+  },
+  {
+    "urn": "media:change-pct;numeric",
+    "version": 2,
+    "media_type": "text/plain",
+    "title": "Change Percent (Numeric)",
+    "profile_uri": "https://capdag.com/schema/change-pct",
+    "description": "The change a forecast statement asks about, in percent of the value when it is said.",
+    "documentation": "## Purpose\nSets the size of the move a trial asks about: 5 asks whether a series ends 5% above where it stood.\n\n## When to use\nGive it as an option of the step that names it.\n\n## Notes\nA finite number; negative for falls.",
+    "dims": [
+      {
+        "dim": "numeric",
+        "value": "numeric"
+      }
+    ],
+    "validation": {
+      "min": -1000000.0,
+      "max": 1000000.0
+    }
+  },
+  {
+    "urn": "media:combine-operation;enc=utf8",
+    "version": 3,
+    "media_type": "text/plain",
+    "title": "Combine Operation (UTF-8)",
+    "profile_uri": "https://capdag.com/schema/combine-operation",
+    "description": "How two series are combined at each shared instant: add, subtract, multiply or divide.",
+    "documentation": "## Purpose\nSets the arithmetic between the left and right series.\n\n## When to use\nGive it as an option of the step that names it.\n\n## Notes\nInstants either series lacks are left out; a division by zero leaves that instant out and is counted.",
+    "dims": [
+      {
+        "dim": "encoding",
+        "value": "utf8"
+      }
+    ],
+    "validation": {
+      "allowed_values": [
+        "add",
+        "subtract",
+        "multiply",
+        "divide"
+      ]
+    }
+  },
+  {
+    "urn": "media:comparison;enc=utf8",
+    "version": 3,
+    "media_type": "text/plain",
+    "title": "Comparison (UTF-8)",
+    "profile_uri": "https://capdag.com/schema/comparison",
+    "description": "How a value is compared with a threshold: above, below, at_least or at_most.",
+    "documentation": "## Purpose\nSets the comparison a filter keeps values by, or a forecast statement asks.\n\n## When to use\nGive it as an option of the step that names it.\n\n## Notes\n`above` and `below` are strict; `at_least` and `at_most` include the threshold.",
+    "dims": [
+      {
+        "dim": "encoding",
+        "value": "utf8"
+      }
+    ],
+    "validation": {
+      "allowed_values": [
+        "above",
+        "below",
+        "at_least",
+        "at_most"
+      ]
+    }
+  },
+  {
+    "urn": "media:confidence-threshold;numeric",
+    "version": 3,
+    "media_type": "text/plain",
+    "title": "Confidence Threshold (Numeric)",
+    "profile_uri": "https://capdag.com/schema/confidence_threshold",
+    "description": "Confidence Threshold numeric value",
+    "documentation": "## Purpose\nA probability cutoff below which a machine's output is considered unreliable and should be suppressed, flagged, or sent to a fallback path. Typically used in classification or decision machines.\n\n## When to use\nSet a confidence threshold when downstream processes require a minimum certainty level. Results with scores below the threshold can be routed for human review or discarded. A common starting point is 0.7–0.9 for high-precision tasks.\n\n## Notes\nValid range: 0.0–1.0. A threshold of 0.0 accepts all results; 1.0 requires perfect certainty and will suppress most output. Pair with [Decision](https://capdag.com/browse/media:decision;enc=utf8;fmt=json;record) or classification output types that carry probability scores.",
+    "dims": [
+      {
+        "dim": "numeric",
+        "value": "numeric"
+      }
+    ],
+    "validation": {
+      "min": 0.0,
+      "max": 1.0
+    }
+  },
+  {
+    "urn": "media:correlation;enc=utf8;fmt=json;record",
+    "version": 3,
+    "media_type": "application/json",
+    "title": "Correlation (JSON, UTF-8, Record)",
+    "profile_uri": "https://capdag.com/schema/correlation",
+    "schema": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false,
+      "properties": {
+        "correlation": {
+          "type": "number"
+        },
+        "n": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "correlation",
+        "n"
+      ],
+      "type": "object"
+    },
+    "description": "How closely two series move together on the instants both have: {correlation, n}.",
+    "documentation": "## Purpose\nCarries the Pearson correlation of two series' values at their shared instants, and how many instants that was.\n\n## When to use\nUse to check whether two series move together before relying on one to say something about the other.\n\n## Notes\nRefused with fewer than three shared instants or a series that does not move.",
+    "dims": [
+      {
+        "dim": "data-format",
+        "value": "json"
+      },
+      {
+        "dim": "encoding",
+        "value": "utf8"
+      },
+      {
+        "dim": "record-marker",
+        "value": "record"
+      }
+    ]
+  },
+  {
+    "urn": "media:criterion;enc=utf8",
+    "version": 3,
+    "media_type": "text/plain",
+    "title": "Criterion (UTF-8)",
+    "profile_uri": "https://capdag.com/schema/criterion",
+    "description": "Free-text intent that frames a semantic judgment or ordering",
+    "documentation": "## Purpose\nThe free-text context/intent argument of the semantic-primitive family (`--context` on `same`, and the `--by`/`--for` arguments of the primitives that follow): a short natural-language statement of what the judgment should mean, e.g. \"company names on invoices\" or \"most likely to reply positively\".\n\n## When to use\nBind to the context/criterion flag of semantic caps. Keep it one sentence — it configures the transform; it is never a conversation.",
+    "dims": [
+      {
+        "dim": "encoding",
+        "value": "utf8"
+      }
+    ]
+  },
+  {
+    "urn": "media:decision;enc=utf8;fmt=json;record",
+    "version": 3,
+    "media_type": "application/json",
+    "title": "Decision (JSON, UTF-8, Record)",
+    "profile_uri": "https://capdag.com/schema/decision",
+    "schema": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false,
+      "properties": {
+        "confidence": {
+          "maximum": 1,
+          "minimum": 0,
+          "type": "number"
+        },
+        "confidence_below_threshold": {
+          "type": "boolean"
+        },
+        "identifier": {
+          "type": "string"
+        },
+        "reason": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "value": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "title",
+        "identifier",
+        "value",
+        "confidence",
+        "reason",
+        "confidence_below_threshold"
+      ],
+      "type": "object"
+    },
+    "description": "Boolean decision as a JSON object with title, identifier, value, confidence, reason, and threshold-flag fields.",
+    "documentation": "## Purpose\nEncodes the result of a binary evaluation as a structured JSON record. `title` carries the human-readable name for the row (used by downstream writers to derive a per-row file name); `identifier` records the question or criterion that was assessed; `value` holds the boolean answer. The record also carries the judgment envelope (docs/semantic-primitives.md, law P2): `confidence` (0.0-1.0), `reason` (one sentence naming the decisive evidence), and `confidence_below_threshold` (whether the confidence fell under the cap's `--confidence-threshold`).\n\n## When to use\nUse this type as the output of machines that perform yes/no classification, verification, or filtering. It is the canonical output for [Decision Type](https://capdag.com/browse/media:decision-type;enc=utf8) `binary` and `verification` modes.\n\n## Notes\nThe schema requires six fields: `title` (string), `identifier` (string), `value` (boolean), `confidence` (number 0-1), `reason` (string), and `confidence_below_threshold` (boolean). No additional properties are allowed. The `title` field is sourced from upstream `StreamMeta.title` provenance for single-decision caps, and from the per-row question for multi-decision caps. For multi-class outputs, consider a classification-specific media type.",
+    "dims": [
+      {
+        "dim": "data-format",
+        "value": "json"
+      },
+      {
+        "dim": "encoding",
+        "value": "utf8"
+      },
+      {
+        "dim": "record-marker",
+        "value": "record"
+      }
+    ]
+  },
+  {
+    "urn": "media:enc=utf8",
+    "version": 3,
+    "media_type": "text/plain",
+    "title": "UTF-8",
+    "description": "Any UTF-8 string (media:enc=utf8): prose, code, markup or a textual serialization alike",
+    "dims": [
+      {
+        "dim": "encoding",
+        "value": "utf8"
+      }
+    ]
+  },
+  {
+    "urn": "media:enc=utf8;entity-type",
+    "version": 3,
+    "media_type": "text/plain",
+    "title": "Entity Type (UTF-8)",
+    "profile_uri": "https://capdag.com/schema/entity-type",
+    "description": "The kind of real-world entity a value is normalized as (company, person, date, address, unit, phone, ...)",
+    "documentation": "## Purpose\nNames the entity kind for `normalize`: what canonical form the value should take (dates → RFC 3339, phones → E.164, companies → registered name, ...).\n\n## When to use\nBind to `--type` on normalization caps. Free-text by design — the canonical forms for the common kinds are defined in the cap's documentation, and unfamiliar kinds are judged by the model with the confidence reflecting that.",
+    "dims": [
+      {
+        "dim": "encoding",
+        "value": "utf8"
+      }
+    ]
+  },
+  {
+    "urn": "media:enc=utf8;ext=csv;fmt=csv;list;record",
+    "version": 5,
+    "media_type": "text/csv",
+    "title": "CSV File",
+    "documentation": "## CSV file\n\nA `.csv` file on disk: the `ext=csv` file-type tag (the on-disk format) plus the\n`fmt=csv` content tag (the serialization the bytes are in). A file handler that\nreads a `.csv` declares both axes — `ext=` records where the bytes came from,\n`fmt=` records how to parse them. Pure CSV *content* flowing between caps (never a\nfile) carries `fmt=csv` alone (see `_csv-data.toml`).\n\nCSV is by definition a list of records (a header row plus one record per data\nrow), so both `list` and `record` markers are required.",
+    "dims": [
+      {
+        "dim": "file-type",
+        "value": "csv"
+      },
+      {
+        "dim": "data-format",
+        "value": "csv"
+      },
+      {
+        "dim": "encoding",
+        "value": "utf8"
+      },
+      {
+        "dim": "list-marker",
+        "value": "list"
+      },
+      {
+        "dim": "record-marker",
+        "value": "record"
+      }
+    ],
+    "extensions": [
+      "csv"
+    ]
+  },
+  {
+    "urn": "media:enc=utf8;ext=json;fmt=json",
+    "version": 5,
+    "media_type": "application/json",
+    "title": "JSON File",
+    "documentation": "## JSON file\n\nA `.json` file on disk: the `ext=json` file-type tag (where the bytes live) plus\nthe `fmt=json` content tag (how to parse them). A file handler reading a `.json`\ndeclares both axes. Pure JSON *content* flowing between caps (never a file) carries\n`fmt=json` alone (see `_json-data.toml`).\n\n`list-marker` and `record-marker` are optional, mirroring `_json-data.toml`, so the\npublisher emits the file variants `media:enc=utf8;ext=json;fmt=json`,\n`media:enc=utf8;ext=json;fmt=json;record`, `media:enc=utf8;ext=json;fmt=json;list`, and\n`media:enc=utf8;ext=json;fmt=json;list;record`.",
+    "dims": [
+      {
+        "dim": "file-type",
+        "value": "json"
+      },
+      {
+        "dim": "data-format",
+        "value": "json"
+      },
+      {
+        "dim": "encoding",
+        "value": "utf8"
+      }
+    ],
+    "extensions": [
+      "json"
+    ]
+  },
+  {
+    "urn": "media:enc=utf8;ext=json;fmt=json;list",
+    "version": 5,
+    "media_type": "application/json",
+    "title": "JSON List File",
+    "documentation": "## JSON file\n\nA `.json` file on disk: the `ext=json` file-type tag (where the bytes live) plus\nthe `fmt=json` content tag (how to parse them). A file handler reading a `.json`\ndeclares both axes. Pure JSON *content* flowing between caps (never a file) carries\n`fmt=json` alone (see `_json-data.toml`).\n\n`list-marker` and `record-marker` are optional, mirroring `_json-data.toml`, so the\npublisher emits the file variants `media:enc=utf8;ext=json;fmt=json`,\n`media:enc=utf8;ext=json;fmt=json;record`, `media:enc=utf8;ext=json;fmt=json;list`, and\n`media:enc=utf8;ext=json;fmt=json;list;record`.",
+    "dims": [
+      {
+        "dim": "file-type",
+        "value": "json"
+      },
+      {
+        "dim": "data-format",
+        "value": "json"
+      },
+      {
+        "dim": "encoding",
+        "value": "utf8"
+      },
+      {
+        "dim": "list-marker",
+        "value": "list"
+      }
+    ],
+    "extensions": [
+      "json"
+    ]
+  },
+  {
+    "urn": "media:enc=utf8;ext=json;fmt=json;list;record",
+    "version": 5,
+    "media_type": "application/json",
+    "title": "JSON List of Records File",
+    "documentation": "## JSON file\n\nA `.json` file on disk: the `ext=json` file-type tag (where the bytes live) plus\nthe `fmt=json` content tag (how to parse them). A file handler reading a `.json`\ndeclares both axes. Pure JSON *content* flowing between caps (never a file) carries\n`fmt=json` alone (see `_json-data.toml`).\n\n`list-marker` and `record-marker` are optional, mirroring `_json-data.toml`, so the\npublisher emits the file variants `media:enc=utf8;ext=json;fmt=json`,\n`media:enc=utf8;ext=json;fmt=json;record`, `media:enc=utf8;ext=json;fmt=json;list`, and\n`media:enc=utf8;ext=json;fmt=json;list;record`.",
+    "dims": [
+      {
+        "dim": "file-type",
+        "value": "json"
+      },
+      {
+        "dim": "data-format",
+        "value": "json"
+      },
+      {
+        "dim": "encoding",
+        "value": "utf8"
+      },
+      {
+        "dim": "list-marker",
+        "value": "list"
+      },
+      {
+        "dim": "record-marker",
+        "value": "record"
+      }
+    ],
+    "extensions": [
+      "json"
+    ]
+  },
+  {
+    "urn": "media:enc=utf8;ext=json;fmt=json;record",
+    "version": 5,
+    "media_type": "application/json",
+    "title": "JSON Record File",
+    "documentation": "## JSON file\n\nA `.json` file on disk: the `ext=json` file-type tag (where the bytes live) plus\nthe `fmt=json` content tag (how to parse them). A file handler reading a `.json`\ndeclares both axes. Pure JSON *content* flowing between caps (never a file) carries\n`fmt=json` alone (see `_json-data.toml`).\n\n`list-marker` and `record-marker` are optional, mirroring `_json-data.toml`, so the\npublisher emits the file variants `media:enc=utf8;ext=json;fmt=json`,\n`media:enc=utf8;ext=json;fmt=json;record`, `media:enc=utf8;ext=json;fmt=json;list`, and\n`media:enc=utf8;ext=json;fmt=json;list;record`.",
+    "dims": [
+      {
+        "dim": "file-type",
+        "value": "json"
+      },
+      {
+        "dim": "data-format",
+        "value": "json"
+      },
+      {
+        "dim": "encoding",
+        "value": "utf8"
+      },
+      {
+        "dim": "record-marker",
+        "value": "record"
+      }
+    ],
+    "extensions": [
+      "json"
+    ]
+  },
+  {
+    "urn": "media:enc=utf8;ext=ndjson;fmt=ndjson;list",
+    "version": 5,
+    "media_type": "application/x-ndjson",
+    "title": "NDJSON List File",
+    "documentation": "## NDJSON file\n\nA `.ndjson`/`.jsonl` file on disk: `ext=ndjson` (where the bytes live) plus\n`fmt=ndjson` (how to parse them). A file handler reading a `.ndjson` declares both\naxes; pure NDJSON content flowing between caps carries `fmt=ndjson` alone (see\n`_ndjson.toml`).\n\n`list-marker` and `record-marker` are optional, so the publisher emits\n`media:enc=utf8;ext=ndjson;fmt=ndjson`, `…;record`, `…;list`, and `…;list;record`.",
+    "dims": [
+      {
+        "dim": "file-type",
+        "value": "ndjson"
+      },
+      {
+        "dim": "data-format",
+        "value": "ndjson"
+      },
+      {
+        "dim": "encoding",
+        "value": "utf8"
+      },
+      {
+        "dim": "list-marker",
+        "value": "list"
+      }
+    ],
+    "extensions": [
+      "ndjson",
+      "jsonl"
+    ]
+  },
+  {
+    "urn": "media:enc=utf8;ext=ndjson;fmt=ndjson;list;record",
+    "version": 5,
+    "media_type": "application/x-ndjson",
+    "title": "NDJSON List of Records File",
+    "documentation": "## NDJSON file\n\nA `.ndjson`/`.jsonl` file on disk: `ext=ndjson` (where the bytes live) plus\n`fmt=ndjson` (how to parse them). A file handler reading a `.ndjson` declares both\naxes; pure NDJSON content flowing between caps carries `fmt=ndjson` alone (see\n`_ndjson.toml`).\n\n`list-marker` and `record-marker` are optional, so the publisher emits\n`media:enc=utf8;ext=ndjson;fmt=ndjson`, `…;record`, `…;list`, and `…;list;record`.",
+    "dims": [
+      {
+        "dim": "file-type",
+        "value": "ndjson"
+      },
+      {
+        "dim": "data-format",
+        "value": "ndjson"
+      },
+      {
+        "dim": "encoding",
+        "value": "utf8"
+      },
+      {
+        "dim": "list-marker",
+        "value": "list"
+      },
+      {
+        "dim": "record-marker",
+        "value": "record"
+      }
+    ],
+    "extensions": [
+      "ndjson",
+      "jsonl"
+    ]
+  },
+  {
+    "urn": "media:enc=utf8;ext=txt;text=pip-requirements",
+    "version": 1,
+    "media_type": "text/plain",
+    "title": "UTF-8, Plain Text, Pip Requirements",
+    "description": "A .txt file listing Python packages to install, one requirement per line, as pip reads it.",
+    "documentation": "## Purpose\n\nA `.txt` whose bytes are requirement lines: each line a package name with\noptional extras, version specifiers and an environment marker, an option such\nas `-r other.txt`, a comment or a blank line, and at least one line bounding a\nversion (`requests==2.31.0`, `flask>=3.0,<4`). Its content pattern proves it,\nand a `.txt` it proves is pip requirements alone: the presumption that a `.txt`\nis prose falls, since no text is both.\n\nA file of bare package names with no version bound is not told apart from a\nlist of words, so it reads as prose.\n\n## When to use\n\n- As what a `.txt` of requirements is, where a cap takes or gives a file.\n- Pip requirements content that is no file is\n  `media:enc=utf8;text=pip-requirements`.",
+    "dims": [
+      {
+        "dim": "encoding",
+        "value": "utf8"
+      },
+      {
+        "dim": "file-type",
+        "value": "txt"
+      },
+      {
+        "dim": "text",
+        "value": "pip-requirements"
+      }
+    ],
+    "validation": {
+      "pattern": "^(?:(?:[ \\t]*[A-Za-z0-9](?:[A-Za-z0-9._-]*[A-Za-z0-9])?(?:[ \\t]*\\[[ \\t]*[A-Za-z0-9._-]+(?:[ \\t]*,[ \\t]*[A-Za-z0-9._-]+)*[ \\t]*\\])?[ \\t]*(?:[ \\t]*;[^\\n\\r#]*|[ \\t]*)(?:#[^\\n\\r]*)?\\r?|[ \\t]*--?[A-Za-z][^\\n]*|[ \\t]*(?:#[^\\n\\r]*)?\\r?)\\n)*[ \\t]*[A-Za-z0-9](?:[A-Za-z0-9._-]*[A-Za-z0-9])?(?:[ \\t]*\\[[ \\t]*[A-Za-z0-9._-]+(?:[ \\t]*,[ \\t]*[A-Za-z0-9._-]+)*[ \\t]*\\])?[ \\t]*(?:===|==|~=|!=|>=|<=|>|<)[ \\t]*[A-Za-z0-9.*+!_-]+(?:[ \\t]*,[ \\t]*(?:===|==|~=|!=|>=|<=|>|<)[ \\t]*[A-Za-z0-9.*+!_-]+)*(?:[ \\t]*;[^\\n\\r#]*|[ \\t]*)(?:#[^\\n\\r]*)?\\r?(?:\\n(?:[ \\t]*[A-Za-z0-9](?:[A-Za-z0-9._-]*[A-Za-z0-9])?(?:[ \\t]*\\[[ \\t]*[A-Za-z0-9._-]+(?:[ \\t]*,[ \\t]*[A-Za-z0-9._-]+)*[ \\t]*\\])?[ \\t]*(?:(?:===|==|~=|!=|>=|<=|>|<)[ \\t]*[A-Za-z0-9.*+!_-]+(?:[ \\t]*,[ \\t]*(?:===|==|~=|!=|>=|<=|>|<)[ \\t]*[A-Za-z0-9.*+!_-]+)*)?(?:[ \\t]*;[^\\n\\r#]*|[ \\t]*)(?:#[^\\n\\r]*)?\\r?|[ \\t]*--?[A-Za-z][^\\n]*|[ \\t]*(?:#[^\\n\\r]*)?\\r?))*$"
+    },
+    "extensions": [
+      "txt"
+    ]
+  },
+  {
+    "urn": "media:enc=utf8;ext=txt;text=prose",
+    "version": 6,
+    "media_type": "text/plain",
+    "title": "UTF-8, Plain Text, Prose",
+    "profile_uri": "https://capdag.com/schema/plain-text",
+    "description": "A .txt file of prose: text written to be read, such as a note, an article, a model's answer or what OCR read off a page.",
+    "documentation": "## Purpose\n\nA `.txt` file is prose unless its bytes prove another `.txt` kind: the\nextension presumes prose, and what the bytes prove outweighs that presumption\n(a pip requirements file, `media:enc=utf8;ext=txt;text=pip-requirements`, is\nthat kind alone). This definition declares no content rules, so it is the one\n`.txt` kind that stands on the extension alone.\n\n## When to use\n\n- As what a `.txt` of prose is, where a cap takes or gives a file: a model's\n  answer, what OCR read off an image, a page of a document, saved as `.txt`.\n- Prose content that is no file is `media:enc=utf8;text=prose`, which every cap\n  that reads text as language takes. Where prose came from (digitized text, an\n  image description) is content only: it is not in the bytes, so saved as a\n  `.txt` it reads back as this type.\n\n## Notes\n\n- The `file-type = \"txt\"` narrowing binds this URN to the `.txt` extension and\n  `text/plain` MIME type at the registry level.\n- The payload is UTF-8 text. No structure, no schema, no metadata side-channel.\n  Token counts, finish reasons, and the like belong on the streaming-record type\n  `media:enc=utf8;fmt=ndjson;llm-text-stream`.",
+    "dims": [
+      {
+        "dim": "encoding",
+        "value": "utf8"
+      },
+      {
+        "dim": "file-type",
+        "value": "txt"
+      },
+      {
+        "dim": "text",
+        "value": "prose"
+      }
+    ],
+    "extensions": [
+      "txt"
+    ]
+  },
+  {
+    "urn": "media:enc=utf8;ext=yaml;fmt=yaml",
+    "version": 5,
+    "media_type": "application/yaml",
+    "title": "YAML File",
+    "documentation": "## YAML file\n\nA `.yaml`/`.yml` file on disk: `ext=yaml` (where the bytes live) plus `fmt=yaml`\n(how to parse them). A file handler reading a `.yaml` declares both axes; pure YAML\ncontent flowing between caps carries `fmt=yaml` alone (see `_yaml-data.toml`).\n\n`list-marker` and `record-marker` are optional, so the publisher emits\n`media:enc=utf8;ext=yaml;fmt=yaml`, `…;record`, `…;list`, and `…;list;record`.",
+    "dims": [
+      {
+        "dim": "file-type",
+        "value": "yaml"
+      },
+      {
+        "dim": "data-format",
+        "value": "yaml"
+      },
+      {
+        "dim": "encoding",
+        "value": "utf8"
+      }
+    ],
+    "extensions": [
+      "yaml",
+      "yml"
+    ]
+  },
+  {
+    "urn": "media:enc=utf8;ext=yaml;fmt=yaml;list",
+    "version": 5,
+    "media_type": "application/yaml",
+    "title": "YAML List File",
+    "documentation": "## YAML file\n\nA `.yaml`/`.yml` file on disk: `ext=yaml` (where the bytes live) plus `fmt=yaml`\n(how to parse them). A file handler reading a `.yaml` declares both axes; pure YAML\ncontent flowing between caps carries `fmt=yaml` alone (see `_yaml-data.toml`).\n\n`list-marker` and `record-marker` are optional, so the publisher emits\n`media:enc=utf8;ext=yaml;fmt=yaml`, `…;record`, `…;list`, and `…;list;record`.",
+    "dims": [
+      {
+        "dim": "file-type",
+        "value": "yaml"
+      },
+      {
+        "dim": "data-format",
+        "value": "yaml"
+      },
+      {
+        "dim": "encoding",
+        "value": "utf8"
+      },
+      {
+        "dim": "list-marker",
+        "value": "list"
+      }
+    ],
+    "extensions": [
+      "yaml",
+      "yml"
+    ]
+  },
+  {
+    "urn": "media:enc=utf8;ext=yaml;fmt=yaml;list;record",
+    "version": 5,
+    "media_type": "application/yaml",
+    "title": "YAML List of Records File",
+    "documentation": "## YAML file\n\nA `.yaml`/`.yml` file on disk: `ext=yaml` (where the bytes live) plus `fmt=yaml`\n(how to parse them). A file handler reading a `.yaml` declares both axes; pure YAML\ncontent flowing between caps carries `fmt=yaml` alone (see `_yaml-data.toml`).\n\n`list-marker` and `record-marker` are optional, so the publisher emits\n`media:enc=utf8;ext=yaml;fmt=yaml`, `…;record`, `…;list`, and `…;list;record`.",
+    "dims": [
+      {
+        "dim": "file-type",
+        "value": "yaml"
+      },
+      {
+        "dim": "data-format",
+        "value": "yaml"
+      },
+      {
+        "dim": "encoding",
+        "value": "utf8"
+      },
+      {
+        "dim": "list-marker",
+        "value": "list"
+      },
+      {
+        "dim": "record-marker",
+        "value": "record"
+      }
+    ],
+    "extensions": [
+      "yaml",
+      "yml"
+    ]
+  },
+  {
+    "urn": "media:enc=utf8;ext=yaml;fmt=yaml;record",
+    "version": 5,
+    "media_type": "application/yaml",
+    "title": "YAML Record File",
+    "documentation": "## YAML file\n\nA `.yaml`/`.yml` file on disk: `ext=yaml` (where the bytes live) plus `fmt=yaml`\n(how to parse them). A file handler reading a `.yaml` declares both axes; pure YAML\ncontent flowing between caps carries `fmt=yaml` alone (see `_yaml-data.toml`).\n\n`list-marker` and `record-marker` are optional, so the publisher emits\n`media:enc=utf8;ext=yaml;fmt=yaml`, `…;record`, `…;list`, and `…;list;record`.",
+    "dims": [
+      {
+        "dim": "file-type",
+        "value": "yaml"
+      },
+      {
+        "dim": "data-format",
+        "value": "yaml"
+      },
+      {
+        "dim": "encoding",
+        "value": "utf8"
+      },
+      {
+        "dim": "record-marker",
+        "value": "record"
+      }
+    ],
+    "extensions": [
+      "yaml",
+      "yml"
+    ]
+  },
+  {
+    "urn": "media:enc=utf8;filtered-out;fmt=json;list;record",
+    "version": 3,
+    "media_type": "application/json",
+    "title": "Filtered-Out Observations (JSON, UTF-8, Record, List)",
+    "profile_uri": "https://capdag.com/schema/filtered-out",
+    "schema": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "time": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "value": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "time",
+          "value"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "description": "The observations of a series a filter did not keep.",
+    "documentation": "## Purpose\nIdentifies the second output of filtering a series: what failed the comparison. What flows out of it is the filtered series' own type, unchanged.\n\n## When to use\nTake it by name in a machine, as `dropped=…`, to handle what a filter set aside.\n\n## Notes\nThe output carries the input's type, so it is read as the series that was filtered; nothing is produced as this type itself.",
+    "dims": [
+      {
+        "dim": "data-format",
+        "value": "json"
+      },
+      {
+        "dim": "encoding",
+        "value": "utf8"
+      },
+      {
+        "dim": "record-marker",
+        "value": "record"
+      },
+      {
+        "dim": "list-marker",
+        "value": "list"
+      }
+    ]
+  },
+  {
+    "urn": "media:enc=utf8;fmt=csv;list;record",
+    "version": 4,
+    "media_type": "text/csv",
+    "title": "CSV Records",
+    "dims": [
+      {
+        "dim": "data-format",
+        "value": "csv"
+      },
+      {
+        "dim": "encoding",
+        "value": "utf8"
+      },
+      {
+        "dim": "list-marker",
+        "value": "list"
+      },
+      {
+        "dim": "record-marker",
+        "value": "record"
+      }
+    ]
+  },
+  {
+    "urn": "media:enc=utf8;fmt=json",
+    "version": 4,
+    "media_type": "application/json",
+    "title": "JSON",
+    "dims": [
+      {
+        "dim": "data-format",
+        "value": "json"
+      },
+      {
+        "dim": "encoding",
+        "value": "utf8"
+      }
+    ]
+  },
+  {
+    "urn": "media:enc=utf8;fmt=json;forecast-outcomes;list;record",
+    "version": 3,
+    "media_type": "application/json",
+    "title": "Forecast Outcomes (JSON, UTF-8, Record, List)",
+    "profile_uri": "https://capdag.com/schema/forecast-outcomes",
+    "schema": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "came_true": {
+            "type": "boolean"
+          },
+          "probability": {
+            "maximum": 1,
+            "minimum": 0,
+            "type": "number"
+          }
+        },
+        "required": [
+          "probability",
+          "came_true"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "description": "Forecasts and what came of them: a JSON array of {probability, came_true}.",
+    "documentation": "## Purpose\nCarries settled forecasts of yes-or-no statements: the probability each gave and whether the statement came true.\n\n## When to use\nUse as the input to scoring a forecaster's record.\n\n## Notes\n`probability` is between 0 and 1 inclusive.",
+    "dims": [
+      {
+        "dim": "data-format",
+        "value": "json"
+      },
+      {
+        "dim": "encoding",
+        "value": "utf8"
+      },
+      {
+        "dim": "record-marker",
+        "value": "record"
+      },
+      {
+        "dim": "list-marker",
+        "value": "list"
+      }
+    ]
+  },
+  {
+    "urn": "media:enc=utf8;fmt=json;forecast-score;record",
+    "version": 3,
+    "media_type": "application/json",
+    "title": "Forecast Score (JSON, UTF-8, Record)",
+    "profile_uri": "https://capdag.com/schema/forecast-score",
+    "schema": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false,
+      "properties": {
+        "beats_even": {
+          "type": "boolean"
+        },
+        "brier": {
+          "type": "number"
+        },
+        "calibration": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "came_true": {
+                "type": "integer"
+              },
+              "forecasts": {
+                "type": "integer"
+              },
+              "said": {
+                "type": "number"
+              },
+              "tenth": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "tenth",
+              "forecasts",
+              "said",
+              "came_true"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "even_brier": {
+          "type": "number"
+        },
+        "n": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "n",
+        "brier",
+        "even_brier",
+        "beats_even",
+        "calibration"
+      ],
+      "type": "object"
+    },
+    "description": "How good a set of forecasts was: its Brier score, that of saying 50% every time, whether it beats that, and its calibration by tenths.",
+    "documentation": "## Purpose\nCarries a forecaster's record scored: the mean squared distance between what was said and what came (lower is better), the 0.25 that saying 50% every time scores, and for each tenth of the scale how many forecasts said about that and how often they came true.\n\n## When to use\nUse to tell whether a forecaster, a rule or a model is better than chance and whether its 70% means 70%.\n\n## Notes\n`calibration` lists only tenths with forecasts, lowest first; tenth 0 is under 10%, tenth 9 is 90% and over.",
+    "dims": [
+      {
+        "dim": "data-format",
+        "value": "json"
+      },
+      {
+        "dim": "encoding",
+        "value": "utf8"
+      },
+      {
+        "dim": "record-marker",
+        "value": "record"
+      }
+    ]
+  },
+  {
+    "urn": "media:enc=utf8;fmt=json;forecast-trial;record",
+    "version": 3,
+    "media_type": "application/json",
+    "title": "Forecast Trial (JSON, UTF-8, Record)",
+    "profile_uri": "https://capdag.com/schema/forecast-trial",
+    "description": "How ways of forecasting a change in a series, chosen on history, did on history they were not chosen on.",
+    "documentation": "## Purpose\nCarries a hindcast: the statement asked at each moment, the ways of forecasting tried, the test stretches with the way chosen on what came before each and how it scored there, the totals over every test stretch against saying 50% every time, and the calibration of the ways as chosen.\n\n## When to use\nUse before trusting a rule with a forecast: a rule that only looked good on the history it was chosen on shows here.\n\n## Notes\nScores are in basis points of the Brier score (lower is better; 2500 is saying 50% every time). The first stretch is only learned from, never scored.",
+    "dims": [
+      {
+        "dim": "data-format",
+        "value": "json"
+      },
+      {
+        "dim": "encoding",
+        "value": "utf8"
+      },
+      {
+        "dim": "record-marker",
+        "value": "record"
+      }
+    ]
+  },
+  {
+    "urn": "media:enc=utf8;fmt=json;json-schema;record",
+    "version": 3,
+    "media_type": "application/json",
+    "title": "JSON, UTF-8, JSON Schema, Record",
+    "dims": [
+      {
+        "dim": "data-format",
+        "value": "json"
+      },
+      {
+        "dim": "encoding",
+        "value": "utf8"
+      },
+      {
+        "dim": "role",
+        "value": "json-schema"
+      },
+      {
+        "dim": "record-marker",
+        "value": "record"
+      }
+    ]
+  },
+  {
+    "urn": "media:enc=utf8;fmt=json;list",
+    "version": 4,
+    "media_type": "application/json",
+    "title": "JSON List",
+    "dims": [
+      {
+        "dim": "data-format",
+        "value": "json"
+      },
+      {
+        "dim": "encoding",
+        "value": "utf8"
+      },
+      {
+        "dim": "list-marker",
+        "value": "list"
+      }
+    ]
+  },
+  {
+    "urn": "media:enc=utf8;fmt=json;list;record",
+    "version": 4,
+    "media_type": "application/json",
+    "title": "JSON List of Records",
+    "dims": [
+      {
+        "dim": "data-format",
+        "value": "json"
+      },
+      {
+        "dim": "encoding",
+        "value": "utf8"
+      },
+      {
+        "dim": "list-marker",
+        "value": "list"
+      },
+      {
+        "dim": "record-marker",
+        "value": "record"
+      }
+    ]
+  },
+  {
+    "urn": "media:enc=utf8;fmt=json;list;record;regression-residuals;time-series",
+    "version": 3,
+    "media_type": "application/json",
+    "title": "Regression Residuals (JSON, UTF-8, Record, List)",
+    "profile_uri": "https://capdag.com/schema/regression-residuals",
+    "schema": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "time": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "value": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "time",
+          "value"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "description": "What a regression's fit leaves unexplained at each instant, as a time series.",
+    "documentation": "## Purpose\nCarries, for each instant the fit used, the dependent value less the fitted value.\n\n## When to use\nUse to look at what a factor does not explain, or to feed the residuals to further series steps.\n\n## Notes\nIt is a time series, so every series step takes it.",
+    "dims": [
+      {
+        "dim": "data-format",
+        "value": "json"
+      },
+      {
+        "dim": "encoding",
+        "value": "utf8"
+      },
+      {
+        "dim": "record-marker",
+        "value": "record"
+      },
+      {
+        "dim": "list-marker",
+        "value": "list"
+      }
+    ]
+  },
+  {
+    "urn": "media:enc=utf8;fmt=json;list;record;regressor-series",
+    "version": 3,
+    "media_type": "application/json",
+    "title": "Regressor Series (JSON, UTF-8, Record, List)",
+    "profile_uri": "https://capdag.com/schema/regressor-series",
+    "schema": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "time": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "value": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "time",
+          "value"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "description": "A series a regression explains another by, in the time-series shape.",
+    "documentation": "## Purpose\nIdentifies the regressors argument of a regression: one or more series, gathered in the order the machine names them.\n\n## When to use\nBound by name in a machine, once per regressor, as `x=a, x=b`.\n\n## Notes\nIts argument accepts the time-series media and takes a sequence; the coefficients come back in the same order.",
+    "dims": [
+      {
+        "dim": "data-format",
+        "value": "json"
+      },
+      {
+        "dim": "encoding",
+        "value": "utf8"
+      },
+      {
+        "dim": "record-marker",
+        "value": "record"
+      },
+      {
+        "dim": "list-marker",
+        "value": "list"
+      }
+    ]
+  },
+  {
+    "urn": "media:enc=utf8;fmt=json;list;record;right-series",
+    "version": 3,
+    "media_type": "application/json",
+    "title": "Right-Hand Series (JSON, UTF-8, Record, List)",
+    "profile_uri": "https://capdag.com/schema/right-series",
+    "schema": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "time": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "value": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "time",
+          "value"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "description": "The second series of a two-series step, in the time-series shape.",
+    "documentation": "## Purpose\nIdentifies the right-hand argument of a step over two series (combining them, correlating them), keeping it distinct from the left-hand main input.\n\n## When to use\nBound by name in a machine, as `right=…`, to any time series.\n\n## Notes\nIts argument accepts the time-series media; nothing is ever produced as this type.",
+    "dims": [
+      {
+        "dim": "data-format",
+        "value": "json"
+      },
+      {
+        "dim": "encoding",
+        "value": "utf8"
+      },
+      {
+        "dim": "record-marker",
+        "value": "record"
+      },
+      {
+        "dim": "list-marker",
+        "value": "list"
+      }
+    ]
+  },
+  {
+    "urn": "media:enc=utf8;fmt=json;list;record;time-series",
+    "version": 3,
+    "media_type": "application/json",
+    "title": "Time Series (JSON, UTF-8, Record, List)",
+    "profile_uri": "https://capdag.com/schema/time-series",
+    "schema": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "time": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "value": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "time",
+          "value"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "description": "A series of dated numbers: a JSON array of {time, value}, oldest first.",
+    "documentation": "## Purpose\nCarries one series of observations: each item is an instant, written as an RFC 3339 date-time in UTC, and the number observed then. A price path, a rate, an economic indicator or a derived series all travel as this.\n\n## When to use\nUse as the input and output of steps over series: fetching one, resampling, changing, rolling, combining, regressing, measuring returns. It is a list of JSON records, so the generic record caps (to CSV, to YAML, editing records) also apply to it.\n\n## Notes\nItems are in ascending time order with no two at one instant; a producer that cannot guarantee that fails rather than emitting it. Values are finite numbers: a missing observation is left out, never written as null or NaN.",
+    "dims": [
+      {
+        "dim": "data-format",
+        "value": "json"
+      },
+      {
+        "dim": "encoding",
+        "value": "utf8"
+      },
+      {
+        "dim": "record-marker",
+        "value": "record"
+      },
+      {
+        "dim": "list-marker",
+        "value": "list"
+      }
+    ]
+  },
+  {
+    "urn": "media:enc=utf8;fmt=json;record",
+    "version": 4,
+    "media_type": "application/json",
+    "title": "JSON Record",
+    "dims": [
+      {
+        "dim": "data-format",
+        "value": "json"
+      },
+      {
+        "dim": "encoding",
+        "value": "utf8"
+      },
+      {
+        "dim": "record-marker",
+        "value": "record"
+      }
+    ]
+  },
+  {
+    "urn": "media:enc=utf8;fmt=json;record;record-program",
+    "version": 3,
+    "media_type": "application/json",
+    "title": "Record Program (JSON, UTF-8, Record)",
+    "profile_uri": "https://capdag.com/schema/record-program",
+    "schema": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false,
+      "properties": {
+        "ops": {
+          "items": {
+            "required": [
+              "op"
+            ],
+            "type": "object"
+          },
+          "minItems": 1,
+          "type": "array"
+        }
+      },
+      "required": [
+        "ops"
+      ],
+      "type": "object"
+    },
+    "description": "A program over JSON records: an ordered list of operations to select, drop, rename, set, filter, map, sort, limit or reverse.",
+    "documentation": "## Purpose\nCarries a deterministic transformation of a list of records, written in a closed operation language: `{\"ops\": [{\"op\": \"filter\", \"field\": \"price\", \"predicate\": \"gt\", \"value\": 10}, …]}`.\n\n## When to use\nUse to reshape records without a model: the program is run exactly as written.\n\n## Notes\nOperations: select_fields, drop_fields, rename_field, set_field, filter (eq, ne, gt, lt, ge, le, contains, exists, not_exists), map_field (lowercase, uppercase, trim, to_string, to_number), sort_by (asc, desc), limit, reverse. A program with no operations, or an unknown one, is refused.",
+    "dims": [
+      {
+        "dim": "data-format",
+        "value": "json"
+      },
+      {
+        "dim": "encoding",
+        "value": "utf8"
+      },
+      {
+        "dim": "record-marker",
+        "value": "record"
+      }
+    ]
+  },
+  {
+    "urn": "media:enc=utf8;fmt=json;record;regression",
+    "version": 3,
+    "media_type": "application/json",
+    "title": "Regression (JSON, UTF-8, Record)",
+    "profile_uri": "https://capdag.com/schema/regression",
+    "schema": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false,
+      "properties": {
+        "alpha": {
+          "type": "number"
+        },
+        "betas": {
+          "items": {
+            "type": "number"
+          },
+          "type": "array"
+        },
+        "observations": {
+          "type": "integer"
+        },
+        "r_squared": {
+          "type": "number"
+        },
+        "residual_std": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "alpha",
+        "betas",
+        "r_squared",
+        "residual_std",
+        "observations"
+      ],
+      "type": "object"
+    },
+    "description": "An ordinary least squares fit of one series on others: intercept, one coefficient per regressor, R², residual standard deviation and observations.",
+    "documentation": "## Purpose\nCarries how much one series moves with one or more others, fitted on the instants they all have: `y = alpha + betas · x`.\n\n## When to use\nUse to measure exposure: how much an asset moves with a market, a factor or a rate.\n\n## Notes\n`betas` has one coefficient per regressor, in the order the regressors were given. `residual_std` divides by observations less coefficients less one.",
+    "dims": [
+      {
+        "dim": "data-format",
+        "value": "json"
+      },
+      {
+        "dim": "encoding",
+        "value": "utf8"
+      },
+      {
+        "dim": "record-marker",
+        "value": "record"
+      }
+    ]
+  },
+  {
+    "urn": "media:enc=utf8;fmt=json;record;semantic-judgment",
+    "version": 3,
+    "media_type": "application/json",
+    "title": "Semantic Judgment (JSON, UTF-8, Record)",
+    "profile_uri": "https://capdag.com/schema/semantic-judgment",
+    "description": "JSON record carrying a semantic judgment with confidence and rationale",
+    "documentation": "## Purpose\nThe shared output envelope of the semantic-primitive cap family (see docs/semantic-primitives.md, law P2). Every judgment-producing cap emits this shape: the cap-specific `result` payload fields (e.g. `same` for the equivalence cap), a `confidence` between 0.0 and 1.0, and a one-sentence `reason` naming the decisive evidence.\n\n## When to use\nConsume this media type downstream of judgment caps (`same`, and the primitives that follow it) to route, filter, or threshold on machine judgments without parsing free-form model text — the shape is guaranteed by token-level constrained generation.\n\n## Notes\n- A judgment without a confidence and a rationale is an oracle, not a tool; both fields are always present.",
+    "dims": [
+      {
+        "dim": "data-format",
+        "value": "json"
+      },
+      {
+        "dim": "encoding",
+        "value": "utf8"
+      },
+      {
+        "dim": "record-marker",
+        "value": "record"
+      }
+    ]
+  },
+  {
+    "urn": "media:enc=utf8;fmt=json;record;series-description",
+    "version": 3,
+    "media_type": "application/json",
+    "title": "Series Description (JSON, UTF-8, Record)",
+    "profile_uri": "https://capdag.com/schema/series-description",
+    "schema": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false,
+      "properties": {
+        "count": {
+          "type": "integer"
+        },
+        "first": {
+          "type": "number"
+        },
+        "from": {
+          "format": "date-time",
+          "type": "string"
+        },
+        "last": {
+          "type": "number"
+        },
+        "max": {
+          "type": "number"
+        },
+        "mean": {
+          "type": "number"
+        },
+        "min": {
+          "type": "number"
+        },
+        "sd": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "to": {
+          "format": "date-time",
+          "type": "string"
+        }
+      },
+      "required": [
+        "count",
+        "from",
+        "to",
+        "first",
+        "last",
+        "mean",
+        "sd",
+        "min",
+        "max"
+      ],
+      "type": "object"
+    },
+    "description": "What a series holds: how many values, its first and last instants and values, mean, standard deviation, least and greatest.",
+    "documentation": "## Purpose\nDescribes a series at a glance as one JSON record.\n\n## When to use\nUse to check what a fetch brought, or to report a series' range and spread.\n\n## Notes\n`sd` is null for a series of one value. A series with no values is refused, not described.",
+    "dims": [
+      {
+        "dim": "data-format",
+        "value": "json"
+      },
+      {
+        "dim": "encoding",
+        "value": "utf8"
+      },
+      {
+        "dim": "record-marker",
+        "value": "record"
+      }
+    ]
+  },
+  {
+    "urn": "media:enc=utf8;fmt=json;record;series-summary",
+    "version": 3,
+    "media_type": "application/json",
+    "title": "Series Summary (JSON, UTF-8, Record)",
+    "profile_uri": "https://capdag.com/schema/series-summary",
+    "schema": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false,
+      "properties": {
+        "summary": {
+          "type": "string"
+        },
+        "value": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "summary",
+        "value"
+      ],
+      "type": "object"
+    },
+    "description": "One number that sums a series up, and which summary it is: {summary, value}.",
+    "documentation": "## Purpose\nCarries a single summary of a series (its last, first, mean, standard deviation, least or greatest value, or how many values it has) with the name of the summary taken.\n\n## When to use\nUse where a machine needs one figure from a series.\n\n## Notes\n`summary` is one of last, first, mean, stdev, min, max, count.",
+    "dims": [
+      {
+        "dim": "data-format",
+        "value": "json"
+      },
+      {
+        "dim": "encoding",
+        "value": "utf8"
+      },
+      {
+        "dim": "record-marker",
+        "value": "record"
+      }
+    ]
+  },
+  {
+    "urn": "media:enc=utf8;fmt=json;record;target-set",
+    "version": 3,
+    "media_type": "application/json",
+    "title": "Target Set (JSON, UTF-8, Record)",
+    "profile_uri": "https://capdag.com/schema/target-set",
+    "description": "JSON object mapping route-target names to their contract descriptions",
+    "documentation": "## Purpose\nThe dispatch table of the `route` cap: each key is a target name, each value is that target's contract — a one-sentence description of what it handles. The judgment is constrained to the key set; the descriptions are what the model routes BY.\n\n## When to use\nBind to `--targets` on routing caps. 2–64 entries; empty names or descriptions are hard errors (a target without a contract cannot be routed to honestly).",
+    "dims": [
+      {
+        "dim": "data-format",
+        "value": "json"
+      },
+      {
+        "dim": "encoding",
+        "value": "utf8"
+      },
+      {
+        "dim": "record-marker",
+        "value": "record"
+      }
+    ]
+  },
+  {
+    "urn": "media:enc=utf8;fmt=ndjson",
+    "version": 4,
+    "media_type": "application/x-ndjson",
+    "title": "NDJSON",
+    "documentation": "## NDJSON (Newline-Delimited JSON)\n\nA list of JSON values, one per line. Each line is parsed independently as\nJSON; the file as a whole is a sequence. The most common NDJSON shape is\n\"newline-delimited JSON objects\" — list of records — but list-of-scalars\nNDJSON is also valid (a `.jsonl` file of integers, for example).\n\n`list-marker` and `record-marker` are optional on this anchor, mirroring\n`_json-data.toml`. The publisher emits four URN variants:\n\n- `media:enc=utf8;fmt=ndjson` — a single NDJSON value (degenerate one-line case);\n- `media:enc=utf8;fmt=ndjson;list` — newline-delimited JSON scalars or arrays;\n- `media:enc=utf8;fmt=ndjson;record` — a single NDJSON record (degenerate);\n- `media:enc=utf8;fmt=ndjson;list;record` — the canonical newline-delimited\n  JSON-object form.",
+    "dims": [
+      {
+        "dim": "data-format",
+        "value": "ndjson"
+      },
+      {
+        "dim": "encoding",
+        "value": "utf8"
+      }
+    ]
+  },
+  {
+    "urn": "media:enc=utf8;fmt=ndjson;list",
+    "version": 4,
+    "media_type": "application/x-ndjson",
+    "title": "NDJSON List",
+    "documentation": "## NDJSON (Newline-Delimited JSON)\n\nA list of JSON values, one per line. Each line is parsed independently as\nJSON; the file as a whole is a sequence. The most common NDJSON shape is\n\"newline-delimited JSON objects\" — list of records — but list-of-scalars\nNDJSON is also valid (a `.jsonl` file of integers, for example).\n\n`list-marker` and `record-marker` are optional on this anchor, mirroring\n`_json-data.toml`. The publisher emits four URN variants:\n\n- `media:enc=utf8;fmt=ndjson` — a single NDJSON value (degenerate one-line case);\n- `media:enc=utf8;fmt=ndjson;list` — newline-delimited JSON scalars or arrays;\n- `media:enc=utf8;fmt=ndjson;record` — a single NDJSON record (degenerate);\n- `media:enc=utf8;fmt=ndjson;list;record` — the canonical newline-delimited\n  JSON-object form.",
+    "dims": [
+      {
+        "dim": "data-format",
+        "value": "ndjson"
+      },
+      {
+        "dim": "encoding",
+        "value": "utf8"
+      },
+      {
+        "dim": "list-marker",
+        "value": "list"
+      }
+    ]
+  },
+  {
+    "urn": "media:enc=utf8;fmt=ndjson;list;record",
+    "version": 4,
+    "media_type": "application/x-ndjson",
+    "title": "NDJSON List of Records",
+    "documentation": "## NDJSON (Newline-Delimited JSON)\n\nA list of JSON values, one per line. Each line is parsed independently as\nJSON; the file as a whole is a sequence. The most common NDJSON shape is\n\"newline-delimited JSON objects\" — list of records — but list-of-scalars\nNDJSON is also valid (a `.jsonl` file of integers, for example).\n\n`list-marker` and `record-marker` are optional on this anchor, mirroring\n`_json-data.toml`. The publisher emits four URN variants:\n\n- `media:enc=utf8;fmt=ndjson` — a single NDJSON value (degenerate one-line case);\n- `media:enc=utf8;fmt=ndjson;list` — newline-delimited JSON scalars or arrays;\n- `media:enc=utf8;fmt=ndjson;record` — a single NDJSON record (degenerate);\n- `media:enc=utf8;fmt=ndjson;list;record` — the canonical newline-delimited\n  JSON-object form.",
+    "dims": [
+      {
+        "dim": "data-format",
+        "value": "ndjson"
+      },
+      {
+        "dim": "encoding",
+        "value": "utf8"
+      },
+      {
+        "dim": "list-marker",
+        "value": "list"
+      },
+      {
+        "dim": "record-marker",
+        "value": "record"
+      }
+    ]
+  },
+  {
+    "urn": "media:enc=utf8;fmt=yaml",
+    "version": 4,
+    "media_type": "application/yaml",
+    "title": "YAML",
+    "dims": [
+      {
+        "dim": "data-format",
+        "value": "yaml"
+      },
+      {
+        "dim": "encoding",
+        "value": "utf8"
+      }
+    ]
+  },
+  {
+    "urn": "media:enc=utf8;fmt=yaml;list",
+    "version": 4,
+    "media_type": "application/yaml",
+    "title": "YAML List",
+    "dims": [
+      {
+        "dim": "data-format",
+        "value": "yaml"
+      },
+      {
+        "dim": "encoding",
+        "value": "utf8"
+      },
+      {
+        "dim": "list-marker",
+        "value": "list"
+      }
+    ]
+  },
+  {
+    "urn": "media:enc=utf8;fmt=yaml;list;record",
+    "version": 4,
+    "media_type": "application/yaml",
+    "title": "YAML List of Records",
+    "dims": [
+      {
+        "dim": "data-format",
+        "value": "yaml"
+      },
+      {
+        "dim": "encoding",
+        "value": "utf8"
+      },
+      {
+        "dim": "list-marker",
+        "value": "list"
+      },
+      {
+        "dim": "record-marker",
+        "value": "record"
+      }
+    ]
+  },
+  {
+    "urn": "media:enc=utf8;fmt=yaml;record",
+    "version": 4,
+    "media_type": "application/yaml",
+    "title": "YAML Record",
+    "dims": [
+      {
+        "dim": "data-format",
+        "value": "yaml"
+      },
+      {
+        "dim": "encoding",
+        "value": "utf8"
+      },
+      {
+        "dim": "record-marker",
+        "value": "record"
+      }
+    ]
+  },
+  {
+    "urn": "media:enc=utf8;gguf;llm;model-spec;tokenizer-embedded-gguf",
+    "version": 3,
+    "media_type": "text/plain",
+    "title": "Model Spec (UTF-8, GGUF (llama.cpp), LLM, Embedded in GGUF)",
+    "profile_uri": "https://capdag.com/schema/model_spec",
+    "description": "Model specification (scheme:identifier string identifying a machine-learning model).",
+    "documentation": "## Purpose\nA model spec is a compact string that uniquely identifies a machine learning model\nand tells the system where to find it. The format is `<scheme>:<identifier>` with\nan optional query string for filtering (e.g. `hf:org/model-name?include=*Q8_0*`).\nThe scheme determines which backend or repository resolves the spec.\n\n## Tag axes\nThe base anchor `model-spec` may be specialised along seven orthogonal axes:\n\n  - **`repo-format`** (`safetensors` / `pytorch-bin`) — the candle-backed\n    on-disk file shape. Only set on candle leaves; the `gguf` and `mlx`\n    backends carry no separate repo-format tag because the backend value\n    fully identifies the on-disk shape (a `.gguf` file IS gguf-backed by\n    definition).\n  - **`backend`** (`gguf` / `mlx` / `candle`) — which inference engine\n    will load the model. Backend-agnostic specs simply omit the tag.\n  - **`model-task`** (`llm` / `vision` / `embeddings` / `image-embeddings` /\n    `transcription` / `ocr`) — what the model does. Mutually exclusive: one tag\n    per spec.\n  - **`family`** (~30 values: `mistral`, `llama`, `qwen`, `phi`, `gemma`,\n    `falcon`, `olmo`, `smollm3`, `glm`, `chatglm`, `bert`, `clip`, `siglip`,\n    `blip`, `whisper`, `moondream`, `voxtral`, …) — the architectural lineage.\n    Mutually exclusive.\n  - **`chat-template`** (`chat-template-jinja` / `chat-template-short` /\n    `chat-template-absent`) — how the model carries its prompt-formatting\n    recipe (Jinja body, registered short-name, or none at all).\n  - **`tokenizer-shape`** (`tokenizer-unified` / `tokenizer-bpe-pair` /\n    `tokenizer-sentencepiece` / `tokenizer-embedded-gguf`) — which on-disk\n    tokenizer files the loader will read.\n  - **`quantisation`** (~30 values: `q4-k-m`, `q8-0`, `iq4-nl`, `mlx-4bit`,\n    `f16`, `bf16`, `native`, …) — bit-width and scheme of the model's weights.\n\n`modelcartridge`'s spec refiner promotes a bare `media:enc=utf8;model-spec`\nto its narrowest applicable form by running the detection algorithm in\n`docs/model-family-support.md` §6.9 against the on-disk repo (or the HF\nAPI for remote specs). Caps that need to gate dispatch on a particular\naxis (e.g. an OCR cap that requires `chat-template-jinja` AND `glm`)\nnarrow the corresponding `[[anchor.dim]]` in their TOML.\n\n## Notes\nThe validation regex requires the scheme separator colon to be present and forbids\nembedded whitespace in the identifier. Strings of up to 512 characters are allowed\nto accommodate long query strings.",
+    "dims": [
+      {
+        "dim": "encoding",
+        "value": "utf8"
+      },
+      {
+        "dim": "backend",
+        "value": "gguf"
+      },
+      {
+        "dim": "model-task",
+        "value": "llm"
+      },
+      {
+        "dim": "tokenizer-shape",
+        "value": "embedded-gguf"
+      }
+    ],
+    "validation": {
+      "min_length": 1,
+      "max_length": 512,
+      "pattern": "^(?:hf|local|file|url|http|https|s3|gs):\\S+$"
+    }
+  },
+  {
+    "urn": "media:enc=utf8;instruction",
+    "version": 3,
+    "media_type": "text/plain",
+    "title": "Instruction (UTF-8)",
+    "profile_uri": "https://capdag.com/schema/instruction",
+    "description": "A plain-language description of a transformation to perform",
+    "documentation": "## Purpose\nThe natural-language input of the `edit` primitive: describe a transformation of structured data the way you would to a chatbot (\"keep only active users, lowercase their emails, sort by name\"). The instruction is translated into a schema-constrained deterministic program — the model routes on the instruction and the data's STRUCTURE, never on the data itself.\n\n## When to use\nBind to `--instruction` on instruction-driven transform caps. One imperative description; it configures the transform, it is not a conversation.",
+    "dims": [
+      {
+        "dim": "encoding",
+        "value": "utf8"
+      }
+    ]
+  },
+  {
+    "urn": "media:enc=utf8;label-set",
+    "version": 3,
+    "media_type": "text/plain",
+    "title": "Label Set (UTF-8)",
+    "profile_uri": "https://capdag.com/schema/label-set",
+    "description": "Comma- or newline-separated closed set of classification labels",
+    "documentation": "## Purpose\nThe allowed labels of a closed-set classification (`classify`). The judgment is token-level constrained to this exact set — a label outside it is impossible by construction.\n\n## When to use\nBind to `--labels` on classification caps. 2–64 labels, comma- or newline-separated, no duplicates; violations are hard errors naming the rule.",
+    "dims": [
+      {
+        "dim": "encoding",
+        "value": "utf8"
+      }
+    ],
+    "validation": {
+      "min_length": 3,
+      "max_length": 4096
+    }
+  },
+  {
+    "urn": "media:enc=utf8;language-code",
+    "version": 3,
+    "media_type": "text/plain",
+    "title": "Language Code (UTF-8)",
+    "profile_uri": "https://capdag.com/schema/language_code",
+    "description": "Language code (ISO 639) naming the language of some content",
+    "documentation": "## Purpose\nNames a language by its ISO 639 code: the two-letter ISO 639-1 code where the language has one (`en`, `fr`, `zh`), the three-letter ISO 639-3 code otherwise (`haw`, `yue`). Machines use it to say which language content is in, or which language to produce.\n\n## When to use\nUse this type for any argument or value that names a language: the language a transcription is in, the language an answer is written in. A cap that supports only some languages says which in its own documentation and refuses the others when it runs.\n\n## Notes\nLowercase letters only, no region or script subtags (`en`, never `en-US`).",
+    "dims": [
+      {
+        "dim": "encoding",
+        "value": "utf8"
+      }
+    ],
+    "validation": {
+      "pattern": "^[a-z]{2,3}$"
+    }
+  },
+  {
+    "urn": "media:enc=utf8;list",
+    "version": 4,
+    "media_type": "text/plain",
+    "title": "List of Text",
+    "description": "An ordered sequence of UTF-8 strings (media:enc=utf8;list)",
+    "dims": [
+      {
+        "dim": "list-marker",
+        "value": "list"
+      },
+      {
+        "dim": "encoding",
+        "value": "utf8"
+      }
+    ]
+  },
+  {
+    "urn": "media:enc=utf8;locale",
+    "version": 3,
+    "media_type": "text/plain",
+    "title": "Locale (UTF-8)",
+    "profile_uri": "https://capdag.com/schema/locale",
+    "description": "BCP 47 locale tag (e.g. it-IT) that frames locale-dependent interpretation",
+    "documentation": "## Purpose\nDisambiguates locale-dependent values during normalization — `03/04/2026` is March 4 in en-US and April 3 in it-IT.\n\n## When to use\nBind to `--locale` on caps whose interpretation depends on regional conventions. Omit when the value is unambiguous.",
+    "dims": [
+      {
+        "dim": "encoding",
+        "value": "utf8"
+      }
+    ],
+    "validation": {
+      "min_length": 2,
+      "max_length": 35
+    }
+  },
+  {
+    "urn": "media:enc=utf8;question",
+    "version": 3,
+    "media_type": "text/plain",
+    "title": "Question Text (UTF-8)",
+    "profile_uri": "https://capdag.com/schema/question_list",
+    "description": "Text file with one question per line.",
+    "documentation": "## Purpose\nA single natural-language question to be answered, evaluated, or routed by a machine. Suitable for Q&A, classification, and decision machines that process one question at a time.\n\n## When to use\nUse `media:enc=utf8;question` for single-question inputs. When processing multiple questions in bulk, use the companion `media:enc=utf8;list;question` type, which carries one question per line.\n\n## Notes\nLength is constrained to 5–4096 characters. See [Question List](https://capdag.com/browse/media:enc=utf8;list;question) for batch inputs and [Decision](https://capdag.com/browse/media:decision;enc=utf8;fmt=json;record) for the corresponding output type.",
+    "dims": [
+      {
+        "dim": "encoding",
+        "value": "utf8"
+      }
+    ]
+  },
+  {
+    "urn": "media:enc=utf8;resample-aggregate",
+    "version": 3,
+    "media_type": "text/plain",
+    "title": "Resample Aggregate (UTF-8)",
+    "profile_uri": "https://capdag.com/schema/resample-aggregate",
+    "description": "How a period's observations become its one value: last, mean or sum.",
+    "documentation": "## Purpose\nSets how the observations in one resampled period are combined.\n\n## When to use\nGive it as an option of the step that names it.\n\n## Notes\n`last` suits prices and levels, `sum` flows such as volumes, `mean` rates averaged over the period.",
+    "dims": [
+      {
+        "dim": "encoding",
+        "value": "utf8"
+      }
+    ],
+    "validation": {
+      "allowed_values": [
+        "last",
+        "mean",
+        "sum"
+      ]
+    }
+  },
+  {
+    "urn": "media:enc=utf8;resample-every",
+    "version": 3,
+    "media_type": "text/plain",
+    "title": "Resample Every (UTF-8)",
+    "profile_uri": "https://capdag.com/schema/resample-every",
+    "description": "How often a resampled series has a value: daily, weekly, monthly, quarterly or annual.",
+    "documentation": "## Purpose\nSets the calendar period a series is resampled to: each period that has observations gets one value, stamped at the period's last observation.\n\n## When to use\nGive it as an option of the step that names it.\n\n## Notes\nPeriods are calendar periods in UTC: weeks end on Sunday, quarters end in March, June, September and December.",
+    "dims": [
+      {
+        "dim": "encoding",
+        "value": "utf8"
+      }
+    ],
+    "validation": {
+      "allowed_values": [
+        "daily",
+        "weekly",
+        "monthly",
+        "quarterly",
+        "annual"
+      ]
+    }
+  },
+  {
+    "urn": "media:enc=utf8;rolling-statistic-kind",
+    "version": 4,
+    "media_type": "text/plain",
+    "title": "Rolling Statistic Kind (UTF-8)",
+    "profile_uri": "https://capdag.com/schema/rolling-statistic-kind",
+    "description": "Which rolling statistic: mean, sd, zscore or vol.",
+    "documentation": "## Purpose\nSets what a rolling step computes over each window.\n\n## When to use\nGive it as an option of the step that names it.\n\n## Notes\n`zscore` is the last value of the window less the window's mean, over its standard deviation. `vol` is the window's standard deviation scaled to a year by the periods-per-year given with it.",
+    "dims": [
+      {
+        "dim": "encoding",
+        "value": "utf8"
+      }
+    ],
+    "validation": {
+      "allowed_values": [
+        "mean",
+        "sd",
+        "zscore",
+        "vol"
+      ]
+    }
+  },
+  {
+    "urn": "media:enc=utf8;rubric",
+    "version": 3,
+    "media_type": "text/plain",
+    "title": "Rubric (UTF-8)",
+    "profile_uri": "https://capdag.com/schema/rubric",
+    "description": "Rubric or requirements text a judgment is made against",
+    "documentation": "## Purpose\nThe criteria text of criterion-referenced judgments: the rubric `score` scores against, and the requirements `verify` checks an artifact against.\n\n## When to use\nBind to `--rubric` (score) / `--against` (verify). Judgments are made strictly against this text, not against general quality — write the criteria you actually want enforced.",
+    "dims": [
+      {
+        "dim": "encoding",
+        "value": "utf8"
+      }
+    ]
+  },
+  {
+    "urn": "media:enc=utf8;scale",
+    "version": 3,
+    "media_type": "text/plain",
+    "title": "Scale (UTF-8)",
+    "profile_uri": "https://capdag.com/schema/scale",
+    "description": "Integer scoring scale of the form min..max (e.g. 0..10)",
+    "documentation": "## Purpose\nThe integer range a `score` judgment is constrained to. `min..max` with min < max; the emitted score cannot leave the range (token-level constraint).\n\n## When to use\nBind to `--scale` on scoring caps. Malformed scales are hard errors naming the grammar.",
+    "dims": [
+      {
+        "dim": "encoding",
+        "value": "utf8"
+      }
+    ],
+    "validation": {
+      "min_length": 4,
+      "max_length": 24
+    }
+  },
+  {
+    "urn": "media:enc=utf8;second-item",
+    "version": 3,
+    "media_type": "text/plain",
+    "title": "Second Item (UTF-8)",
+    "profile_uri": "https://capdag.com/schema/second-item",
+    "description": "The second of two items a comparison cap judges",
+    "documentation": "## Purpose\nCarries the second operand of a two-item comparison cap (e.g. `same`). The first operand arrives as the cap's primary input; this media type disambiguates the second.\n\n## When to use\nBind to the second positional argument (or `--right` flag) of comparison caps.",
+    "dims": [
+      {
+        "dim": "encoding",
+        "value": "utf8"
+      }
+    ]
+  },
+  {
+    "urn": "media:enc=utf8;statement-window",
+    "version": 3,
+    "media_type": "text/plain",
+    "title": "Statement Window (UTF-8)",
+    "profile_uri": "https://capdag.com/schema/statement-window",
+    "description": "When a forecast statement must hold: at_deadline or any_time.",
+    "documentation": "## Purpose\nSets whether a statement is judged on the last value by its deadline or holds once it is ever seen to hold before then.\n\n## When to use\nGive it as an option of the step that names it.\n\n## Notes\n`any_time` statements come true more often than `at_deadline` ones of the same size.",
+    "dims": [
+      {
+        "dim": "encoding",
+        "value": "utf8"
+      }
+    ],
+    "validation": {
+      "allowed_values": [
+        "at_deadline",
+        "any_time"
+      ]
+    }
+  },
+  {
+    "urn": "media:enc=utf8;summary-kind",
+    "version": 3,
+    "media_type": "text/plain",
+    "title": "Summary Kind (UTF-8)",
+    "profile_uri": "https://capdag.com/schema/summary-kind",
+    "description": "Which summary of a series: last, first, mean, stdev, min, max or count.",
+    "documentation": "## Purpose\nSets which single number a series is summed up as.\n\n## When to use\nGive it as an option of the step that names it.\n\n## Notes\n`stdev` is the sample standard deviation and needs two values.",
+    "dims": [
+      {
+        "dim": "encoding",
+        "value": "utf8"
+      }
+    ],
+    "validation": {
+      "allowed_values": [
+        "last",
+        "first",
+        "mean",
+        "stdev",
+        "min",
+        "max",
+        "count"
+      ]
+    }
+  },
+  {
+    "urn": "media:enc=utf8;text=pip-requirements",
+    "version": 3,
+    "media_type": "text/plain",
+    "title": "Pip Requirements",
+    "description": "A text as a value flowing between caps rather than a file: prose (media:enc=utf8;text=prose) or pip requirements (media:enc=utf8;text=pip-requirements)",
+    "documentation": "What a text is for, as content. Prose is what every cap that reads text as\nlanguage takes: summarizing, classifying, embedding, prompting a model. Any\nprose matches it — a `.txt` or Markdown file of prose, a document page,\ndigitized text, an image description. Pip requirements is a list of Python\npackages to install. Other formats reach prose through a cap that extracts\ntheir readable text.",
+    "dims": [
+      {
+        "dim": "encoding",
+        "value": "utf8"
+      },
+      {
+        "dim": "text",
+        "value": "pip-requirements"
+      }
+    ]
+  },
+  {
+    "urn": "media:enc=utf8;text=prose",
+    "version": 3,
+    "media_type": "text/plain",
+    "title": "Prose",
+    "description": "A text as a value flowing between caps rather than a file: prose (media:enc=utf8;text=prose) or pip requirements (media:enc=utf8;text=pip-requirements)",
+    "documentation": "What a text is for, as content. Prose is what every cap that reads text as\nlanguage takes: summarizing, classifying, embedding, prompting a model. Any\nprose matches it — a `.txt` or Markdown file of prose, a document page,\ndigitized text, an image description. Pip requirements is a list of Python\npackages to install. Other formats reach prose through a cap that extracts\ntheir readable text.",
+    "dims": [
+      {
+        "dim": "encoding",
+        "value": "utf8"
+      },
+      {
+        "dim": "text",
+        "value": "prose"
+      }
+    ]
+  },
+  {
+    "urn": "media:every-days;integer;numeric",
+    "version": 3,
+    "media_type": "text/plain",
+    "title": "Every Days (Numeric, Integer)",
+    "profile_uri": "https://capdag.com/schema/every-days",
+    "description": "How many days between one moment of a trial and the next.",
+    "documentation": "## Purpose\nSets how often through history the statement is asked.\n\n## When to use\nGive it as an option of the step that names it.\n\n## Notes\nA whole number of days, at least 1.",
+    "dims": [
+      {
+        "dim": "numeric",
+        "value": "numeric"
+      },
+      {
+        "dim": "number-kind",
+        "value": "integer"
+      }
+    ],
+    "validation": {
+      "min": 1.0,
+      "max": 36500.0
+    }
+  },
+  {
+    "urn": "media:horizon-days;integer;numeric",
+    "version": 3,
+    "media_type": "text/plain",
+    "title": "Horizon Days (Numeric, Integer)",
+    "profile_uri": "https://capdag.com/schema/horizon-days",
+    "description": "How many days ahead each forecast looks.",
+    "documentation": "## Purpose\nSets how far ahead each statement of a trial is judged.\n\n## When to use\nGive it as an option of the step that names it.\n\n## Notes\nA whole number of days, at least 1.",
+    "dims": [
+      {
+        "dim": "numeric",
+        "value": "numeric"
+      },
+      {
+        "dim": "number-kind",
+        "value": "integer"
+      }
+    ],
+    "validation": {
+      "min": 1.0,
+      "max": 36500.0
+    }
+  },
+  {
+    "urn": "media:inference;limit;max-context-length;model;numeric;operator",
+    "version": 2,
+    "media_type": "text/plain",
+    "title": "Maximum context length (Inference, Limit, Operator, Model, Numeric)",
+    "profile_uri": "https://capdag.com/schema/inference-max-context-length",
+    "description": "Maximum context length",
+    "dims": [
+      {
+        "dim": "settings-domain",
+        "value": "inference"
+      },
+      {
+        "dim": "settings-concern",
+        "value": "limit"
+      },
+      {
+        "dim": "settings-audience",
+        "value": "operator"
+      },
+      {
+        "dim": "settings-scope",
+        "value": "model"
+      },
+      {
+        "dim": "numeric",
+        "value": "numeric"
+      }
+    ],
+    "validation": {
+      "min": 512.0,
+      "max": 131072.0
+    },
+    "metadata": {
+      "data_type": "SETTING_DATA_TYPE_UNSIGNED_INTEGER",
+      "default": 8192,
+      "overridable_by": [
+        "cap",
+        "model",
+        "user"
+      ],
+      "ui_type": "SETTING_UI_TYPE_NUMBER_FIELD"
+    }
+  },
+  {
+    "urn": "media:inference;limit;max-tokens;numeric;task;user",
+    "version": 2,
+    "media_type": "text/plain",
+    "title": "Maximum tokens to generate (Inference, Limit, User, Task, Numeric)",
+    "profile_uri": "https://capdag.com/schema/inference-max-tokens",
+    "description": "Maximum tokens to generate",
+    "dims": [
+      {
+        "dim": "settings-domain",
+        "value": "inference"
+      },
+      {
+        "dim": "settings-concern",
+        "value": "limit"
+      },
+      {
+        "dim": "settings-audience",
+        "value": "user"
+      },
+      {
+        "dim": "settings-scope",
+        "value": "task"
+      },
+      {
+        "dim": "numeric",
+        "value": "numeric"
+      }
+    ],
+    "validation": {
+      "min": 1.0,
+      "max": 8192.0
+    },
+    "metadata": {
+      "data_type": "SETTING_DATA_TYPE_UNSIGNED_INTEGER",
+      "default": 4096,
+      "overridable_by": [
+        "cap",
+        "model",
+        "user",
+        "end_user"
+      ],
+      "ui_type": "SETTING_UI_TYPE_NUMBER_FIELD"
+    }
+  },
+  {
+    "urn": "media:inference;min-p;numeric;sampling;task;user",
+    "version": 2,
+    "media_type": "text/plain",
+    "title": "Minimum probability sampling parameter (Inference, Sampling, User, Task, Numeric)",
+    "profile_uri": "https://capdag.com/schema/inference-min-p",
+    "description": "Minimum probability sampling parameter",
+    "dims": [
+      {
+        "dim": "settings-domain",
+        "value": "inference"
+      },
+      {
+        "dim": "settings-concern",
+        "value": "sampling"
+      },
+      {
+        "dim": "settings-audience",
+        "value": "user"
+      },
+      {
+        "dim": "settings-scope",
+        "value": "task"
+      },
+      {
+        "dim": "numeric",
+        "value": "numeric"
+      }
+    ],
+    "validation": {
+      "min": 0.0,
+      "max": 1.0
+    },
+    "metadata": {
+      "data_type": "SETTING_DATA_TYPE_FLOAT",
+      "default": 0.05,
+      "overridable_by": [
+        "cap",
+        "model",
+        "user",
+        "end_user"
+      ],
+      "ui_type": "SETTING_UI_TYPE_SLIDER"
+    }
+  },
+  {
+    "urn": "media:inference;model;numeric;operator;policy;rope-frequency-base",
+    "version": 2,
+    "media_type": "text/plain",
+    "title": "RoPE frequency base (Inference, Policy, Operator, Model, Numeric)",
+    "profile_uri": "https://capdag.com/schema/inference-rope-freq-base",
+    "description": "RoPE frequency base",
+    "dims": [
+      {
+        "dim": "settings-domain",
+        "value": "inference"
+      },
+      {
+        "dim": "settings-concern",
+        "value": "policy"
+      },
+      {
+        "dim": "settings-audience",
+        "value": "operator"
+      },
+      {
+        "dim": "settings-scope",
+        "value": "model"
+      },
+      {
+        "dim": "numeric",
+        "value": "numeric"
+      }
+    ],
+    "validation": {
+      "min": 1.0,
+      "max": 1000000.0
+    },
+    "metadata": {
+      "data_type": "SETTING_DATA_TYPE_UNSIGNED_INTEGER",
+      "default": 10000,
+      "overridable_by": [
+        "cap",
+        "model",
+        "user"
+      ],
+      "ui_type": "SETTING_UI_TYPE_NUMBER_FIELD"
+    }
+  },
+  {
+    "urn": "media:inference;model;numeric;operator;policy;rope-frequency-scale",
+    "version": 2,
+    "media_type": "text/plain",
+    "title": "RoPE frequency scale parameter (Inference, Policy, Operator, Model, Numeric)",
+    "profile_uri": "https://capdag.com/schema/inference-rope-freq-scale",
+    "description": "RoPE frequency scale parameter",
+    "dims": [
+      {
+        "dim": "settings-domain",
+        "value": "inference"
+      },
+      {
+        "dim": "settings-concern",
+        "value": "policy"
+      },
+      {
+        "dim": "settings-audience",
+        "value": "operator"
+      },
+      {
+        "dim": "settings-scope",
+        "value": "model"
+      },
+      {
+        "dim": "numeric",
+        "value": "numeric"
+      }
+    ],
+    "validation": {
+      "min": 0.1,
+      "max": 10.0
+    },
+    "metadata": {
+      "data_type": "SETTING_DATA_TYPE_FLOAT",
+      "default": 1,
+      "overridable_by": [
+        "cap",
+        "model",
+        "user"
+      ],
+      "ui_type": "SETTING_UI_TYPE_NUMBER_FIELD"
+    }
+  },
+  {
+    "urn": "media:inference;numeric;repeat-penalty;sampling;task;user",
+    "version": 2,
+    "media_type": "text/plain",
+    "title": "Repetition penalty for token sampling (Inference, Sampling, User, Task, Numeric)",
+    "profile_uri": "https://capdag.com/schema/inference-repeat-penalty",
+    "description": "Repetition penalty for token sampling",
+    "dims": [
+      {
+        "dim": "settings-domain",
+        "value": "inference"
+      },
+      {
+        "dim": "settings-concern",
+        "value": "sampling"
+      },
+      {
+        "dim": "settings-audience",
+        "value": "user"
+      },
+      {
+        "dim": "settings-scope",
+        "value": "task"
+      },
+      {
+        "dim": "numeric",
+        "value": "numeric"
+      }
+    ],
+    "validation": {
+      "min": 1.0,
+      "max": 3.0
+    },
+    "metadata": {
+      "data_type": "SETTING_DATA_TYPE_FLOAT",
+      "default": 1.1,
+      "overridable_by": [
+        "cap",
+        "model",
+        "user",
+        "end_user"
+      ],
+      "ui_type": "SETTING_UI_TYPE_SLIDER"
+    }
+  },
+  {
+    "urn": "media:inference;numeric;sampling;sampling-seed;task;user",
+    "version": 2,
+    "media_type": "text/plain",
+    "title": "Random seed for reproducible sampling (Inference, Sampling, User, Task, Numeric)",
+    "profile_uri": "https://capdag.com/schema/inference-dist-seed",
+    "description": "Random seed for reproducible sampling",
+    "dims": [
+      {
+        "dim": "settings-domain",
+        "value": "inference"
+      },
+      {
+        "dim": "settings-concern",
+        "value": "sampling"
+      },
+      {
+        "dim": "settings-audience",
+        "value": "user"
+      },
+      {
+        "dim": "settings-scope",
+        "value": "task"
+      },
+      {
+        "dim": "numeric",
+        "value": "numeric"
+      }
+    ],
+    "metadata": {
+      "data_type": "SETTING_DATA_TYPE_INTEGER",
+      "default": 1234,
+      "overridable_by": [
+        "cap",
+        "model",
+        "user",
+        "end_user"
+      ],
+      "ui_type": "SETTING_UI_TYPE_NUMBER_FIELD"
+    }
+  },
+  {
+    "urn": "media:inference;numeric;sampling;task;temperature;user",
+    "version": 2,
+    "media_type": "text/plain",
+    "title": "Sampling temperature (Inference, Sampling, User, Task, Numeric)",
+    "profile_uri": "https://capdag.com/schema/inference-temperature",
+    "description": "Sampling temperature",
+    "dims": [
+      {
+        "dim": "settings-domain",
+        "value": "inference"
+      },
+      {
+        "dim": "settings-concern",
+        "value": "sampling"
+      },
+      {
+        "dim": "settings-audience",
+        "value": "user"
+      },
+      {
+        "dim": "settings-scope",
+        "value": "task"
+      },
+      {
+        "dim": "numeric",
+        "value": "numeric"
+      }
+    ],
+    "validation": {
+      "min": 0.0,
+      "max": 2.0
+    },
+    "metadata": {
+      "data_type": "SETTING_DATA_TYPE_FLOAT",
+      "default": 0.7,
+      "overridable_by": [
+        "cap",
+        "model",
+        "user",
+        "end_user"
+      ],
+      "ui_type": "SETTING_UI_TYPE_SLIDER"
+    }
+  },
+  {
+    "urn": "media:inference;numeric;sampling;task;top-k;user",
+    "version": 2,
+    "media_type": "text/plain",
+    "title": "Top-k sampling parameter (Inference, Sampling, User, Task, Numeric)",
+    "profile_uri": "https://capdag.com/schema/inference-top-k",
+    "description": "Top-k sampling parameter",
+    "dims": [
+      {
+        "dim": "settings-domain",
+        "value": "inference"
+      },
+      {
+        "dim": "settings-concern",
+        "value": "sampling"
+      },
+      {
+        "dim": "settings-audience",
+        "value": "user"
+      },
+      {
+        "dim": "settings-scope",
+        "value": "task"
+      },
+      {
+        "dim": "numeric",
+        "value": "numeric"
+      }
+    ],
+    "validation": {
+      "min": 1.0,
+      "max": 100.0
+    },
+    "metadata": {
+      "data_type": "SETTING_DATA_TYPE_UNSIGNED_INTEGER",
+      "default": 40,
+      "overridable_by": [
+        "cap",
+        "model",
+        "user",
+        "end_user"
+      ],
+      "ui_type": "SETTING_UI_TYPE_NUMBER_FIELD"
+    }
+  },
+  {
+    "urn": "media:inference;numeric;sampling;task;top-p;user",
+    "version": 2,
+    "media_type": "text/plain",
+    "title": "Top-p (nucleus) sampling parameter (Inference, Sampling, User, Task, Numeric)",
+    "profile_uri": "https://capdag.com/schema/inference-top-p",
+    "description": "Top-p (nucleus) sampling parameter",
+    "dims": [
+      {
+        "dim": "settings-domain",
+        "value": "inference"
+      },
+      {
+        "dim": "settings-concern",
+        "value": "sampling"
+      },
+      {
+        "dim": "settings-audience",
+        "value": "user"
+      },
+      {
+        "dim": "settings-scope",
+        "value": "task"
+      },
+      {
+        "dim": "numeric",
+        "value": "numeric"
+      }
+    ],
+    "validation": {
+      "min": 0.0,
+      "max": 1.0
+    },
+    "metadata": {
+      "data_type": "SETTING_DATA_TYPE_FLOAT",
+      "default": 0.95,
+      "overridable_by": [
+        "cap",
+        "model",
+        "user",
+        "end_user"
+      ],
+      "ui_type": "SETTING_UI_TYPE_SLIDER"
+    }
+  },
+  {
+    "urn": "media:integer;keep-every;numeric",
+    "version": 4,
+    "media_type": "text/plain",
+    "title": "Keep Every (Numeric, Integer)",
+    "profile_uri": "https://capdag.com/schema/keep_every",
+    "description": "Stride for sequence decimation: keep one item out of every N",
+    "documentation": "## Purpose\nStride parameter for the [Decimate Sequence](https://capdag.com/browse/cap:decimate-sequence;effect=none) cap. The decimator keeps items at positions `0, N, 2N, …` of the input sequence and drops the rest.\n\n## When to use\nUse to subsample a long sequence — every Nth frame from a video disbinder, every Nth record from a CSV, every Nth file from a folder. With `N = 1` (or no value), the sequence passes through unchanged.\n\n## Notes\nMust be a positive integer. Negative, zero, or non-integer values fail loudly rather than being silently treated as 1, so a misspelled flag does not silently disable decimation.",
+    "dims": [
+      {
+        "dim": "numeric",
+        "value": "numeric"
+      },
+      {
+        "dim": "number-kind",
+        "value": "integer"
+      }
+    ],
+    "validation": {
+      "min": 1.0,
+      "max": 1000000000.0
+    }
+  },
+  {
+    "urn": "media:integer;lag-by;numeric",
+    "version": 3,
+    "media_type": "text/plain",
+    "title": "Lag By (Numeric, Integer)",
+    "profile_uri": "https://capdag.com/schema/lag-by",
+    "description": "How many observations a series is moved later by.",
+    "documentation": "## Purpose\nSets how far a lagged series is shifted: each instant takes the value of the observation so many before it.\n\n## When to use\nGive it as an option of the step that names it.\n\n## Notes\nA positive whole number. The first so many instants have no earlier value and are left out.",
+    "dims": [
+      {
+        "dim": "numeric",
+        "value": "numeric"
+      },
+      {
+        "dim": "number-kind",
+        "value": "integer"
+      }
+    ],
+    "validation": {
+      "min": 1.0,
+      "max": 100000.0
+    }
+  },
+  {
+    "urn": "media:integer;list;numeric",
+    "version": 3,
+    "media_type": "text/plain",
+    "title": "List of Integers",
+    "description": "Numeric primitive (integer or real) optionally as a list",
+    "dims": [
+      {
+        "dim": "number-kind",
+        "value": "integer"
+      },
+      {
+        "dim": "list-marker",
+        "value": "list"
+      },
+      {
+        "dim": "numeric",
+        "value": "numeric"
+      }
+    ]
+  },
+  {
+    "urn": "media:integer;max-content-length;numeric",
+    "version": 3,
+    "media_type": "text/plain",
+    "title": "Max Content Length (Numeric, Integer)",
+    "profile_uri": "https://capdag.com/schema/max_content_length",
+    "description": "Max Content Length numeric value",
+    "documentation": "## Purpose\nLimits the number of characters or tokens of document content passed to a machine. Used to prevent oversized inputs from exceeding downstream capacity.\n\n## When to use\nApply this parameter on ingestion or preprocessing machines that must truncate or split content before forwarding it. It complements [Max Context Length](https://capdag.com/browse/media:inference;limit;max-context-length;model;numeric;operator), which governs the model's total window.\n\n## Notes\nValid range: 256–131072. Content exceeding this limit should be chunked using [Chunk Size](https://capdag.com/browse/media:chunk-size;integer;numeric) rather than silently truncated.",
+    "dims": [
+      {
+        "dim": "numeric",
+        "value": "numeric"
+      },
+      {
+        "dim": "number-kind",
+        "value": "integer"
+      }
+    ],
+    "validation": {
+      "min": 256.0,
+      "max": 131072.0
+    }
+  },
+  {
+    "urn": "media:integer;numeric",
+    "version": 3,
+    "media_type": "text/plain",
+    "title": "Integer",
+    "description": "Numeric primitive (integer or real) optionally as a list",
+    "dims": [
+      {
+        "dim": "number-kind",
+        "value": "integer"
+      },
+      {
+        "dim": "numeric",
+        "value": "numeric"
+      }
+    ]
+  },
+  {
+    "urn": "media:integer;numeric;rolling-window",
+    "version": 3,
+    "media_type": "text/plain",
+    "title": "Rolling Window (Numeric, Integer)",
+    "profile_uri": "https://capdag.com/schema/rolling-window",
+    "description": "How many observations a rolling statistic is taken over.",
+    "documentation": "## Purpose\nSets the window of a rolling statistic: each value is the statistic of that many observations ending there.\n\n## When to use\nGive it as an option of the step that names it.\n\n## Notes\nA whole number of at least 2. The first window less one observations have no full window and are left out.",
+    "dims": [
+      {
+        "dim": "numeric",
+        "value": "numeric"
+      },
+      {
+        "dim": "number-kind",
+        "value": "integer"
+      }
+    ],
+    "validation": {
+      "min": 2.0,
+      "max": 100000.0
+    }
+  },
+  {
+    "urn": "media:integer;numeric;stretches",
+    "version": 3,
+    "media_type": "text/plain",
+    "title": "Stretches (Numeric, Integer)",
+    "profile_uri": "https://capdag.com/schema/stretches",
+    "description": "Into how many test stretches a trial cuts its moments.",
+    "documentation": "## Purpose\nSets how many times a way is chosen on what came before and scored on what came next.\n\n## When to use\nGive it as an option of the step that names it.\n\n## Notes\nA whole number, at least 2: the first stretch is only learned from.",
+    "dims": [
+      {
+        "dim": "numeric",
+        "value": "numeric"
+      },
+      {
+        "dim": "number-kind",
+        "value": "integer"
+      }
+    ],
+    "validation": {
+      "min": 2.0,
+      "max": 100.0
+    }
+  },
+  {
+    "urn": "media:integer;numeric;word-budget",
+    "version": 3,
+    "media_type": "text/plain",
+    "title": "Word Budget (Numeric, Integer)",
+    "profile_uri": "https://capdag.com/schema/word-budget",
+    "description": "Maximum length of a produced text, in words",
+    "documentation": "## Purpose\nAn upper bound on the length of generated prose (e.g. a summary), expressed in words because that is how humans budget reading.\n\n## When to use\nBind to `--budget` on compression caps. Positive integer; 0 or non-numeric values are hard errors.",
+    "dims": [
+      {
+        "dim": "numeric",
+        "value": "numeric"
+      },
+      {
+        "dim": "number-kind",
+        "value": "integer"
+      }
+    ],
+    "validation": {
+      "min": 1.0,
+      "max": 100000.0
+    }
+  },
+  {
+    "urn": "media:list;numeric",
+    "version": 3,
+    "media_type": "text/plain",
+    "title": "List of Numbers",
+    "description": "Numeric primitive (integer or real) optionally as a list",
+    "dims": [
+      {
+        "dim": "list-marker",
+        "value": "list"
+      },
+      {
+        "dim": "numeric",
+        "value": "numeric"
+      }
+    ]
+  },
+  {
+    "urn": "media:list;record",
+    "version": 3,
+    "media_type": "application/octet-stream",
+    "title": "List of Records",
+    "description": "An ordered sequence of record-shaped values",
+    "dims": [
+      {
+        "dim": "list-marker",
+        "value": "list"
+      },
+      {
+        "dim": "record-marker",
+        "value": "record"
+      }
+    ]
+  },
+  {
+    "urn": "media:numeric",
+    "version": 3,
+    "media_type": "text/plain",
+    "title": "Number",
+    "description": "Numeric primitive (integer or real) optionally as a list",
+    "dims": [
+      {
+        "dim": "numeric",
+        "value": "numeric"
+      }
+    ]
+  },
+  {
+    "urn": "media:numeric;periods-per-year",
+    "version": 2,
+    "media_type": "text/plain",
+    "title": "Periods Per Year (Numeric)",
+    "profile_uri": "https://capdag.com/schema/periods-per-year",
+    "description": "How many observations a year holds: 252 for trading days, 365 for every day, 52 weekly, 12 monthly, 4 quarterly.",
+    "documentation": "## Purpose\nSets how measures for a year (volatility, Sharpe and Sortino ratios, tracking error) are scaled from per-observation figures.\n\n## When to use\nGive it as an option of the step that names it.\n\n## Notes\nPositive. It is the series' own frequency, not the calendar: crypto trades every day, 365; equities about 252.",
+    "dims": [
+      {
+        "dim": "numeric",
+        "value": "numeric"
+      }
+    ],
+    "validation": {
+      "min": 1.0,
+      "max": 100000.0
+    }
+  },
+  {
+    "urn": "media:numeric;threshold",
+    "version": 2,
+    "media_type": "text/plain",
+    "title": "Threshold (Numeric)",
+    "profile_uri": "https://capdag.com/schema/threshold",
+    "description": "The number a comparison is made against.",
+    "documentation": "## Purpose\nSets the value a filter compares each observation with.\n\n## When to use\nGive it as an option of the step that names it.\n\n## Notes\nAny finite number.",
+    "dims": [
+      {
+        "dim": "numeric",
+        "value": "numeric"
+      }
+    ],
+    "validation": {
+      "min": -1e+300,
+      "max": 1e+300
+    }
+  },
+  {
+    "urn": "media:record",
+    "version": 2,
+    "media_type": "application/octet-stream",
+    "title": "Record",
+    "description": "Any value with key-value record structure",
+    "dims": [
+      {
+        "dim": "record-marker",
+        "value": "record"
+      }
+    ]
+  }
+]
