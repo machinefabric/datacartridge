@@ -1,76 +1,75 @@
 //! Content inspection adapter for structured data formats.
 //!
-//! Inspects file bytes to identify which data media URNs match the content.
-//! Handles JSON, NDJSON, CSV, TSV, PSV, YAML, XML, and TOML.
+//! Inspects file bytes to tell which kind of data file they are: JSON,
+//! NDJSON, YAML and XML, whose extensions each name several kinds (a record,
+//! a list, a list of records) that only parsing tells apart.
 
-/// Inspect file bytes and return the media URNs for data formats.
-///
-/// Returns a list of media URN strings, most specific first.
-/// Returns empty vec if content is not valid UTF-8 or doesn't match any data format.
+/// What this cartridge claims a file is: the one kind its bytes are, read
+/// complete (a JSON object is `…;record` and neither a list nor bare JSON),
+/// as the list of claims the adapter-selection answer carries. Empty when the
+/// content is not UTF-8 or the extension is not a data format this adapter
+/// reads.
 pub fn detect_data_media_urns(content: &[u8], extension: &str) -> Vec<String> {
-    let text = match std::str::from_utf8(content) {
-        Ok(s) => s,
-        Err(_) => return Vec::new(),
+    let Ok(text) = std::str::from_utf8(content) else {
+        return Vec::new();
     };
-
-    match extension {
+    let kind = match extension {
         "json" => detect_json(text),
         "ndjson" | "jsonl" => detect_ndjson(text),
-        "csv" => detect_csv(text),
-        "tsv" => detect_tsv(text),
-        "psv" => detect_psv(text),
         "yaml" | "yml" => detect_yaml(text),
         "xml" => detect_xml(text),
-        "toml" => detect_toml(text),
-        _ => Vec::new(),
-    }
+        _ => return Vec::new(),
+    };
+    vec![kind]
 }
 
-// Each detector emits FILE-shape media URNs — `ext=<fmt>;fmt=<fmt>;<markers>` —
-// because this adapter discriminates the type of a file READ from disk: it
-// carries both the on-disk file-type (`ext=`) and the content serialization
-// format (`fmt=`). The catalog's `_<fmt>-file.toml` anchors publish exactly
-// these shapes. Pure inter-cap content (no file) uses `fmt=` alone, but that is
-// produced by the converter caps, not by this file adapter. An empty list is
-// read as a list of records: it is one, vacuously.
+// Each detector answers one FILE-shape media URN — `ext=<fmt>;fmt=<fmt>;<markers>`
+// — the one kind the bytes are, read complete: a key it does not name the file
+// does not have, so `…;record` says the file is a record and bare `…;fmt=json`
+// says it is JSON that is neither a list nor a record. It is the type of a file
+// READ from disk: it carries both the on-disk file-type (`ext=`) and the
+// content serialization format (`fmt=`). The catalog's `_<fmt>-file.toml`
+// anchors publish exactly these shapes. Pure inter-cap content (no file) uses
+// `fmt=` alone, but that is produced by the converter caps, not by this file
+// adapter. An empty list is read as a list of records: it is one, vacuously.
 
-fn detect_json(text: &str) -> Vec<String> {
+fn detect_json(text: &str) -> String {
     let trimmed = text.trim_start();
     if trimmed.is_empty() {
-        return vec!["media:enc=utf8;ext=json;fmt=json".to_string()];
+        return "media:enc=utf8;ext=json;fmt=json".to_string();
     }
 
     match trimmed.chars().next() {
-        Some('{') => vec![
-            "media:enc=utf8;ext=json;fmt=json;record".to_string(),
-            "media:enc=utf8;ext=json;fmt=json".to_string(),
-        ],
+        Some('{') if is_json_schema(trimmed) => {
+            "media:enc=utf8;ext=json;fmt=json;json-schema;record".to_string()
+        }
+        Some('{') => "media:enc=utf8;ext=json;fmt=json;record".to_string(),
         Some('[') => {
             let after_bracket = trimmed[1..].trim_start();
             if after_bracket.is_empty() {
                 // `[` with nothing after it is no list yet, empty or not.
-                vec![
-                    "media:enc=utf8;ext=json;fmt=json;list".to_string(),
-                    "media:enc=utf8;ext=json;fmt=json".to_string(),
-                ]
+                "media:enc=utf8;ext=json;fmt=json;list".to_string()
             } else if after_bracket.starts_with(']') || after_bracket.starts_with('{') {
-                vec![
-                    "media:enc=utf8;ext=json;fmt=json;list;record".to_string(),
-                    "media:enc=utf8;ext=json;fmt=json;list".to_string(),
-                    "media:enc=utf8;ext=json;fmt=json".to_string(),
-                ]
+                "media:enc=utf8;ext=json;fmt=json;list;record".to_string()
             } else {
-                vec![
-                    "media:enc=utf8;ext=json;fmt=json;list".to_string(),
-                    "media:enc=utf8;ext=json;fmt=json".to_string(),
-                ]
+                "media:enc=utf8;ext=json;fmt=json;list".to_string()
             }
         }
-        _ => vec!["media:enc=utf8;ext=json;fmt=json".to_string()],
+        _ => "media:enc=utf8;ext=json;fmt=json".to_string(),
     }
 }
 
-fn detect_ndjson(text: &str) -> Vec<String> {
+/// Whether a JSON object is a JSON Schema document: it parses, and its
+/// top level names `$schema` as a string. An object that does not parse (or
+/// is cut short at the inspection limit) is not shown to be one, and is
+/// claimed by its opening character, a record.
+fn is_json_schema(object: &str) -> bool {
+    serde_json::from_str::<serde_json::Value>(object)
+        .ok()
+        .is_some_and(|value| value.get("$schema").is_some_and(serde_json::Value::is_string))
+}
+
+fn detect_ndjson(text: &str) -> String {
     let has_object = text
         .lines()
         .take(10)
@@ -78,37 +77,13 @@ fn detect_ndjson(text: &str) -> Vec<String> {
     let empty = text.lines().all(|line| line.trim().is_empty());
 
     if empty || has_object {
-        vec![
-            "media:enc=utf8;ext=ndjson;fmt=ndjson;list;record".to_string(),
-            "media:enc=utf8;ext=ndjson;fmt=ndjson;list".to_string(),
-            "media:enc=utf8;ext=ndjson;fmt=ndjson".to_string(),
-        ]
+        "media:enc=utf8;ext=ndjson;fmt=ndjson;list;record".to_string()
     } else {
-        vec![
-            "media:enc=utf8;ext=ndjson;fmt=ndjson;list".to_string(),
-            "media:enc=utf8;ext=ndjson;fmt=ndjson".to_string(),
-        ]
+        "media:enc=utf8;ext=ndjson;fmt=ndjson;list".to_string()
     }
 }
 
-fn detect_csv(_text: &str) -> Vec<String> {
-    // CSV is always list-of-records by the catalog's `_csv-file.toml` anchor —
-    // list-marker and record-marker are both required. A `.csv` file read from
-    // disk carries both the `ext=csv` file-type and the `fmt=csv` content tag.
-    vec!["media:enc=utf8;ext=csv;fmt=csv;list;record".to_string()]
-}
-
-fn detect_tsv(_text: &str) -> Vec<String> {
-    // TSV mirrors CSV: list of records. See `fabric/media/_tsv-file.toml`.
-    vec!["media:enc=utf8;ext=tsv;fmt=tsv;list;record".to_string()]
-}
-
-fn detect_psv(_text: &str) -> Vec<String> {
-    // PSV mirrors CSV: pipe-separated. See `fabric/media/_psv-file.toml`.
-    vec!["media:enc=utf8;ext=psv;fmt=psv;list;record".to_string()]
-}
-
-fn detect_yaml(text: &str) -> Vec<String> {
+fn detect_yaml(text: &str) -> String {
     let trimmed = text.trim_start();
 
     let doc_count = text.matches("\n---").count()
@@ -121,23 +96,16 @@ fn detect_yaml(text: &str) -> Vec<String> {
             .unwrap_or(first_doc)
             .trim_start();
         if looks_like_yaml_mapping(first_doc) {
-            return vec![
-                "media:enc=utf8;ext=yaml;fmt=yaml;list;record".to_string(),
-                "media:enc=utf8;ext=yaml;fmt=yaml;list".to_string(),
-                "media:enc=utf8;ext=yaml;fmt=yaml".to_string(),
-            ];
+            return "media:enc=utf8;ext=yaml;fmt=yaml;list;record".to_string();
         } else {
-            return vec![
-                "media:enc=utf8;ext=yaml;fmt=yaml;list".to_string(),
-                "media:enc=utf8;ext=yaml;fmt=yaml".to_string(),
-            ];
+            return "media:enc=utf8;ext=yaml;fmt=yaml;list".to_string();
         }
     }
 
     let doc = trimmed.strip_prefix("---").unwrap_or(trimmed).trim_start();
 
     if doc.is_empty() {
-        return vec!["media:enc=utf8;ext=yaml;fmt=yaml".to_string()];
+        return "media:enc=utf8;ext=yaml;fmt=yaml".to_string();
     }
 
     if doc.starts_with('-') {
@@ -149,43 +117,23 @@ fn detect_yaml(text: &str) -> Vec<String> {
 
         let is_record = looks_like_yaml_mapping(first_item) || first_item.contains(':');
         if is_record {
-            vec![
-                "media:enc=utf8;ext=yaml;fmt=yaml;list;record".to_string(),
-                "media:enc=utf8;ext=yaml;fmt=yaml;list".to_string(),
-                "media:enc=utf8;ext=yaml;fmt=yaml".to_string(),
-            ]
+            "media:enc=utf8;ext=yaml;fmt=yaml;list;record".to_string()
         } else {
-            vec![
-                "media:enc=utf8;ext=yaml;fmt=yaml;list".to_string(),
-                "media:enc=utf8;ext=yaml;fmt=yaml".to_string(),
-            ]
+            "media:enc=utf8;ext=yaml;fmt=yaml;list".to_string()
         }
     } else if doc.starts_with('{') {
-        vec![
-            "media:enc=utf8;ext=yaml;fmt=yaml;record".to_string(),
-            "media:enc=utf8;ext=yaml;fmt=yaml".to_string(),
-        ]
+        "media:enc=utf8;ext=yaml;fmt=yaml;record".to_string()
     } else if doc.starts_with('[') {
         let empty = doc[1..].trim_start().starts_with(']');
         if empty || doc.contains('{') {
-            vec![
-                "media:enc=utf8;ext=yaml;fmt=yaml;list;record".to_string(),
-                "media:enc=utf8;ext=yaml;fmt=yaml;list".to_string(),
-                "media:enc=utf8;ext=yaml;fmt=yaml".to_string(),
-            ]
+            "media:enc=utf8;ext=yaml;fmt=yaml;list;record".to_string()
         } else {
-            vec![
-                "media:enc=utf8;ext=yaml;fmt=yaml;list".to_string(),
-                "media:enc=utf8;ext=yaml;fmt=yaml".to_string(),
-            ]
+            "media:enc=utf8;ext=yaml;fmt=yaml;list".to_string()
         }
     } else if doc.contains(':') {
-        vec![
-            "media:enc=utf8;ext=yaml;fmt=yaml;record".to_string(),
-            "media:enc=utf8;ext=yaml;fmt=yaml".to_string(),
-        ]
+        "media:enc=utf8;ext=yaml;fmt=yaml;record".to_string()
     } else {
-        vec!["media:enc=utf8;ext=yaml;fmt=yaml".to_string()]
+        "media:enc=utf8;ext=yaml;fmt=yaml".to_string()
     }
 }
 
@@ -205,7 +153,7 @@ fn looks_like_yaml_mapping(content: &str) -> bool {
     false
 }
 
-fn detect_xml(text: &str) -> Vec<String> {
+fn detect_xml(text: &str) -> String {
     let body = if let Some(pos) = text.find("?>") {
         &text[pos + 2..]
     } else {
@@ -221,80 +169,46 @@ fn detect_xml(text: &str) -> Vec<String> {
             let child_count = trimmed.matches(&child_pattern).count();
 
             if child_count > 2 {
-                return vec![
-                    "media:enc=utf8;ext=xml;fmt=xml;list;record".to_string(),
-                    "media:enc=utf8;ext=xml;fmt=xml".to_string(),
-                ];
+                return "media:enc=utf8;ext=xml;fmt=xml;list;record".to_string();
             }
         }
     }
 
     if trimmed.contains('=') || (trimmed.matches('<').count() > 2) {
-        vec![
-            "media:enc=utf8;ext=xml;fmt=xml;record".to_string(),
-            "media:enc=utf8;ext=xml;fmt=xml".to_string(),
-        ]
+        "media:enc=utf8;ext=xml;fmt=xml;record".to_string()
     } else {
-        vec!["media:enc=utf8;ext=xml;fmt=xml".to_string()]
+        "media:enc=utf8;ext=xml;fmt=xml".to_string()
     }
-}
-
-fn detect_toml(_text: &str) -> Vec<String> {
-    // TOML has no `fmt=` serialization value of its own; a `.toml` file is a
-    // UTF-8 text file, so the catalog publishes `media:ext=toml;enc=utf8`
-    // (the file-type dim narrows `toml` to a UTF-8 text file). Emit that single
-    // file shape.
-    vec!["media:enc=utf8;ext=toml".to_string()]
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
 
-    /// JSON object → most-specific is `media:enc=utf8;ext=json;fmt=json;record`,
-    /// followed by the bare `media:enc=utf8;ext=json;fmt=json`. Both URNs must
-    /// be present in the catalog for the input-resolver's
-    /// conformance walk to succeed.
+    /// A JSON object is claimed as the one kind it is, a JSON record:
+    /// `media:enc=utf8;ext=json;fmt=json;record`. Read complete, the bare
+    /// `media:enc=utf8;ext=json;fmt=json` says the file is neither a list nor
+    /// a record, so it is not claimed beside it.
     #[test]
-    fn test0001_json_object_emits_record_then_bare() {
+    fn test0001_json_object_is_claimed_as_a_record_alone() {
         let urns = detect_data_media_urns(br#"{"key": "value"}"#, "json");
-        assert_eq!(
-            urns,
-            vec![
-                "media:enc=utf8;ext=json;fmt=json;record".to_string(),
-                "media:enc=utf8;ext=json;fmt=json".to_string(),
-            ]
-        );
+        assert_eq!(urns, vec!["media:enc=utf8;ext=json;fmt=json;record".to_string()]);
     }
 
-    /// JSON array of objects → list+record narrowing first, then
-    /// list, then bare. Three tiers of specificity, all in the
-    /// catalog.
+    /// A JSON array of objects is claimed as the one kind it is, a list of
+    /// records; neither a list of anything nor bare JSON is claimed beside it.
     #[test]
-    fn test0002_json_array_of_objects_emits_full_tier() {
+    fn test0002_json_array_of_objects_is_claimed_as_a_list_of_records_alone() {
         let urns = detect_data_media_urns(br#"[{"a": 1}]"#, "json");
-        assert_eq!(
-            urns,
-            vec![
-                "media:enc=utf8;ext=json;fmt=json;list;record".to_string(),
-                "media:enc=utf8;ext=json;fmt=json;list".to_string(),
-                "media:enc=utf8;ext=json;fmt=json".to_string(),
-            ]
-        );
+        assert_eq!(urns, vec!["media:enc=utf8;ext=json;fmt=json;list;record".to_string()]);
     }
 
-    /// JSON array of scalars → list narrowing without record, then
-    /// bare. Only two tiers because record doesn't apply.
+    /// A JSON array of scalars is claimed as the one kind it is, a list,
+    /// with no record marker and no bare JSON beside it.
     #[test]
-    fn test0003_json_array_of_scalars_has_no_record_narrowing() {
+    fn test0003_json_array_of_scalars_is_claimed_as_a_list_alone() {
         let urns = detect_data_media_urns(b"[1, 2, 3]", "json");
-        assert_eq!(
-            urns,
-            vec![
-                "media:enc=utf8;ext=json;fmt=json;list".to_string(),
-                "media:enc=utf8;ext=json;fmt=json".to_string(),
-            ]
-        );
+        assert_eq!(urns, vec!["media:enc=utf8;ext=json;fmt=json;list".to_string()]);
         assert!(
             !urns.iter().any(|u| u.contains(";record")),
             "list-of-scalars JSON has no record marker — emitting one \
@@ -302,85 +216,21 @@ mod tests {
         );
     }
 
-    /// CSV is always list-of-records by the catalog anchor. There
-    /// is exactly one canonical CSV URN; the previous adapter
-    /// returned that URN duplicated (a copy-paste bug producing a
-    /// 2-element list of identical strings).
+    /// A YAML file holding one mapping is claimed as the one kind it is, a
+    /// YAML record, with no bare YAML beside it. The
+    /// `looks_like_yaml_mapping` heuristic detects `key: value` lines.
     #[test]
-    fn test0004_csv_is_single_canonical_urn() {
-        let urns = detect_data_media_urns(b"a,b,c\n1,2,3", "csv");
-        assert_eq!(urns, vec!["media:enc=utf8;ext=csv;fmt=csv;list;record".to_string()]);
-        assert_eq!(urns.len(), 1, "CSV emits a single URN, not duplicates");
-    }
-
-    /// Single-column CSV is still list-of-records (one record per
-    /// row, one field per record). Same canonical URN as
-    /// multi-column. The previous adapter branched on column count
-    /// — that distinction had no semantic meaning at the URN level
-    /// since the catalog only publishes one CSV URN.
-    #[test]
-    fn test0005_csv_single_column_same_urn_as_multi() {
-        let single = detect_data_media_urns(b"a\n1\n2", "csv");
-        let multi = detect_data_media_urns(b"a,b\n1,2\n3,4", "csv");
-        assert_eq!(single, multi);
-        assert_eq!(single, vec!["media:enc=utf8;ext=csv;fmt=csv;list;record".to_string()]);
-    }
-
-    /// TSV emits the canonical catalog URN. The previous adapter
-    /// returned `media:enc=utf8;list;tsv` for single-column TSV —
-    /// a URN that did not exist in the published catalog because
-    /// no `_tsv-data.toml` anchor was declared.
-    #[test]
-    fn test0006_tsv_emits_canonical_catalog_urn() {
-        let urns = detect_data_media_urns(b"a\tb\n1\t2", "tsv");
-        assert_eq!(urns, vec!["media:enc=utf8;ext=tsv;fmt=tsv;list;record".to_string()]);
-    }
-
-    /// PSV emits the canonical catalog URN.
-    #[test]
-    fn test0007_psv_emits_canonical_catalog_urn() {
-        let urns = detect_data_media_urns(b"a|b\n1|2", "psv");
-        assert_eq!(urns, vec!["media:enc=utf8;ext=psv;fmt=psv;list;record".to_string()]);
-    }
-
-    /// YAML mapping → record narrowing without list, then bare.
-    /// The `looks_like_yaml_mapping` heuristic detects `key:
-    /// value` lines.
-    #[test]
-    fn test0008_yaml_mapping_emits_record_then_bare() {
+    fn test0008_yaml_mapping_is_claimed_as_a_record_alone() {
         let urns = detect_data_media_urns(b"key: value\nother: data", "yaml");
-        assert_eq!(
-            urns,
-            vec![
-                "media:enc=utf8;ext=yaml;fmt=yaml;record".to_string(),
-                "media:enc=utf8;ext=yaml;fmt=yaml".to_string(),
-            ]
-        );
+        assert_eq!(urns, vec!["media:enc=utf8;ext=yaml;fmt=yaml;record".to_string()]);
     }
 
-    /// YAML sequence of mappings → list+record, list, bare.
+    /// A YAML sequence of mappings is claimed as the one kind it is, a list
+    /// of records.
     #[test]
-    fn test0009_yaml_sequence_of_mappings_full_tier() {
+    fn test0009_yaml_sequence_of_mappings_is_claimed_as_a_list_of_records_alone() {
         let urns = detect_data_media_urns(b"- name: a\n  v: 1\n- name: b\n  v: 2", "yaml");
-        assert_eq!(
-            urns,
-            vec![
-                "media:enc=utf8;ext=yaml;fmt=yaml;list;record".to_string(),
-                "media:enc=utf8;ext=yaml;fmt=yaml;list".to_string(),
-                "media:enc=utf8;ext=yaml;fmt=yaml".to_string(),
-            ]
-        );
-    }
-
-    /// A `.toml` file is a UTF-8 text file (no `fmt=` of its own), so the
-    /// catalog publishes `media:enc=utf8;ext=toml`. A single emission,
-    /// not the duplicated form the previous adapter returned (also
-    /// a copy-paste bug).
-    #[test]
-    fn test0010_toml_is_single_canonical_urn() {
-        let urns = detect_data_media_urns(b"key = \"value\"", "toml");
-        assert_eq!(urns, vec!["media:enc=utf8;ext=toml".to_string()]);
-        assert_eq!(urns.len(), 1, "TOML emits a single URN, not duplicates");
+        assert_eq!(urns, vec!["media:enc=utf8;ext=yaml;fmt=yaml;list;record".to_string()]);
     }
 
     /// Non-UTF-8 bytes given to a JSON-extension path return the
@@ -423,6 +273,7 @@ mod tests {
         let mut emitted = std::collections::BTreeSet::new();
         for (bytes, ext) in [
             (br#"{"a":1}"# as &[u8], "json"),
+            (br#"{"$schema": "https://json-schema.org/draft/2020-12/schema"}"# as &[u8], "json"),
             (br#"[{"a":1}]"# as &[u8], "json"),
             (br#"[1,2,3]"# as &[u8], "json"),
             (br#"42"# as &[u8], "json"),
@@ -432,9 +283,6 @@ mod tests {
             (br#"42"# as &[u8], "ndjson"),
             (b"\n\n" as &[u8], "ndjson"),
             (b"[]" as &[u8], "yaml"),
-            (b"a,b\n1,2" as &[u8], "csv"),
-            (b"a\tb\n1\t2" as &[u8], "tsv"),
-            (b"a|b\n1|2" as &[u8], "psv"),
             (b"key: v\nother: d" as &[u8], "yaml"),
             (b"- a\n- b" as &[u8], "yaml"),
             (b"- name: a\n- name: b" as &[u8], "yaml"),
@@ -442,7 +290,6 @@ mod tests {
             (b"<root><a/><b/><c/></root>" as &[u8], "xml"),
             (b"<root attr=\"v\"/>" as &[u8], "xml"),
             (b"<x/>" as &[u8], "xml"),
-            (b"key = \"v\"" as &[u8], "toml"),
         ] {
             for u in detect_data_media_urns(bytes, ext) {
                 emitted.insert(u);
@@ -452,6 +299,7 @@ mod tests {
         let allowed: std::collections::BTreeSet<String> = [
             // JSON variants
             "media:enc=utf8;ext=json;fmt=json",
+            "media:enc=utf8;ext=json;fmt=json;json-schema;record",
             "media:enc=utf8;ext=json;fmt=json;list",
             "media:enc=utf8;ext=json;fmt=json;record",
             "media:enc=utf8;ext=json;fmt=json;list;record",
@@ -459,10 +307,6 @@ mod tests {
             "media:enc=utf8;ext=ndjson;fmt=ndjson",
             "media:enc=utf8;ext=ndjson;fmt=ndjson;list",
             "media:enc=utf8;ext=ndjson;fmt=ndjson;list;record",
-            // CSV/TSV/PSV — single canonical each
-            "media:enc=utf8;ext=csv;fmt=csv;list;record",
-            "media:enc=utf8;ext=tsv;fmt=tsv;list;record",
-            "media:enc=utf8;ext=psv;fmt=psv;list;record",
             // YAML variants
             "media:enc=utf8;ext=yaml;fmt=yaml",
             "media:enc=utf8;ext=yaml;fmt=yaml;list",
@@ -472,8 +316,6 @@ mod tests {
             "media:enc=utf8;ext=xml;fmt=xml",
             "media:enc=utf8;ext=xml;fmt=xml;record",
             "media:enc=utf8;ext=xml;fmt=xml;list;record",
-            // TOML
-            "media:enc=utf8;ext=toml",
         ]
         .iter()
         .map(|s| s.to_string())
@@ -496,13 +338,7 @@ mod tests {
     // records yet.
     #[test]
     fn test7310_an_empty_list_is_read_as_a_list_of_records() {
-        let tier = |fmt: &str| {
-            vec![
-                format!("media:enc=utf8;ext={fmt};fmt={fmt};list;record"),
-                format!("media:enc=utf8;ext={fmt};fmt={fmt};list"),
-                format!("media:enc=utf8;ext={fmt};fmt={fmt}"),
-            ]
-        };
+        let tier = |fmt: &str| vec![format!("media:enc=utf8;ext={fmt};fmt={fmt};list;record")];
         for empty in [b"[]" as &[u8], b"[ ]", b"[\n]"] {
             assert_eq!(detect_data_media_urns(empty, "json"), tier("json"), "{:?}", std::str::from_utf8(empty));
         }
@@ -512,11 +348,65 @@ mod tests {
         assert_eq!(detect_data_media_urns(b"[]", "yaml"), tier("yaml"));
         assert_eq!(
             detect_data_media_urns(b"[", "json"),
-            vec![
-                "media:enc=utf8;ext=json;fmt=json;list".to_string(),
-                "media:enc=utf8;ext=json;fmt=json".to_string(),
-            ],
+            vec!["media:enc=utf8;ext=json;fmt=json;list".to_string()],
             "`[` alone is no list of records"
         );
+    }
+
+    // TEST8470: NDJSON and XML files are each claimed as the one kind their
+    // bytes are, never beside the wider kinds of their extension: NDJSON lines
+    // of objects a list of records, of scalars a list; XML with repeated
+    // children a list of records, with attributes a record, and otherwise the
+    // bare XML file.
+    #[test]
+    fn test8470_ndjson_and_xml_are_claimed_as_one_kind() {
+        for (bytes, ext, kind) in [
+            (b"{\"a\": 1}\n{\"a\": 2}\n" as &[u8], "ndjson", "media:enc=utf8;ext=ndjson;fmt=ndjson;list;record"),
+            (b"1\n2\n" as &[u8], "ndjson", "media:enc=utf8;ext=ndjson;fmt=ndjson;list"),
+            (b"<rows><row/><row/><row/></rows>" as &[u8], "xml", "media:enc=utf8;ext=xml;fmt=xml;list;record"),
+            (b"<root attr=\"v\"/>" as &[u8], "xml", "media:enc=utf8;ext=xml;fmt=xml;record"),
+            (b"<x/>" as &[u8], "xml", "media:enc=utf8;ext=xml;fmt=xml"),
+        ] {
+            assert_eq!(
+                detect_data_media_urns(bytes, ext),
+                vec![kind.to_string()],
+                "{:?}",
+                std::str::from_utf8(bytes)
+            );
+        }
+    }
+
+    // TEST8471: a JSON object whose top level names `$schema` as a string is
+    // claimed as the one kind it is, a JSON Schema document, wherever the key
+    // stands among its keys; an object that names `$schema` with another kind
+    // of value, only below its top level, or only as a value, is a JSON record.
+    #[test]
+    fn test8471_a_json_schema_document_is_claimed_as_json_schema() {
+        let schema = "media:enc=utf8;ext=json;fmt=json;json-schema;record".to_string();
+        let record = "media:enc=utf8;ext=json;fmt=json;record".to_string();
+        for (bytes, kind) in [
+            (&br#"{"$schema": "https://json-schema.org/draft/2020-12/schema", "type": "object"}"#[..], &schema),
+            (&br#"{"type": "object", "$schema": "x"}"#[..], &schema),
+            (&br#"{"$schema": 3}"#[..], &record),
+            (&br#"{"properties": {"$schema": "x"}}"#[..], &record),
+            (&br#"{"name": "$schema"}"#[..], &record),
+        ] {
+            assert_eq!(detect_data_media_urns(bytes, "json"), vec![kind.clone()], "{:?}", std::str::from_utf8(bytes));
+        }
+    }
+
+    // TEST8473: CSV, TSV, PSV and TOML files are claimed as nothing: each of
+    // those extensions names one kind, which it already presumes, so the
+    // cartridge inspects none of them.
+    #[test]
+    fn test8473_one_kind_extensions_are_not_inspected() {
+        for (bytes, ext) in [
+            (&b"a,b\n1,2"[..], "csv"),
+            (&b"a\tb\n1\t2"[..], "tsv"),
+            (&b"a|b\n1|2"[..], "psv"),
+            (&b"key = \"v\""[..], "toml"),
+        ] {
+            assert!(detect_data_media_urns(bytes, ext).is_empty(), ".{ext} is claimed as nothing");
+        }
     }
 }

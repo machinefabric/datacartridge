@@ -62,15 +62,15 @@ fn manifest_of(snapshots: &str) -> CapManifest {
     let data_group = CapGroup {
         name: "data-formats".to_string(),
         caps: all_caps, // identity_cap() is already first in all_caps
+        // The kinds this cartridge tells apart by parsing: JSON, NDJSON, YAML
+        // and XML each name several (a record, a list, a list of records).
+        // CSV, TSV, PSV and TOML name one kind each, which their extension
+        // already presumes, so it inspects none of them.
         adapter_urns: vec![
             "media:enc=utf8;fmt=json".to_string(),
             "media:enc=utf8;fmt=ndjson".to_string(),
-            "media:enc=utf8;fmt=csv".to_string(),
-            "media:ext=tsv".to_string(),
-            "media:ext=psv".to_string(),
             "media:enc=utf8;fmt=yaml".to_string(),
             "media:ext=xml".to_string(),
-            "media:ext=toml".to_string(),
         ],
     };
 
@@ -305,7 +305,7 @@ fn read_back(bytes: &[u8], kinds: &[WrittenKind]) -> Result<capdag::MediaUrn, St
     let mut proven = Vec::new();
     for kind in kinds {
         if let Some(rules) = &kind.rules {
-            if rules.content_meets(bytes, &kind.urn.to_string())? {
+            if rules.content_meets(capdag::input_resolver::detection::Content::whole(bytes), &kind.urn.to_string())? {
                 proven.push(&kind.urn);
             }
         }
@@ -431,20 +431,20 @@ struct SavedFile {
     label: capdag::MediaUrn,
 }
 
-/// What a save cap writes for `bytes`: the bytes, labelled with the type
-/// detection's first claim reads them back as from a `.{ext}` file, read
-/// complete. Refused when no claim reads them back as a `.{ext}` file: the
+/// What a save cap writes for `bytes`: the bytes, labelled with the one kind
+/// detection claims they read back as from a `.{ext}` file, read complete.
+/// Refused when no claim reads them back as a `.{ext}` file: the
 /// save cannot write them as the file it gives. Whether that type lies inside
 /// what the cap gives is not decided here: the runtime refuses a label outside
 /// the cap's declared output when the save states it.
 fn saved_file(bytes: Vec<u8>, ext: &str) -> Result<SavedFile, String> {
     let inspected = &bytes[..bytes.len().min(capdag::MAX_CONTENT_INSPECTION_BYTES)];
     let claims = adapter::detect_data_media_urns(inspected, ext);
-    let Some(first) = claims.first() else {
+    let [kind] = claims.as_slice() else {
         return Err(format!("the content does not read back as a .{ext} file"));
     };
-    let claim = capdag::MediaUrn::from_string(first)
-        .map_err(|e| format!("detection read the content as '{first}', which is no media URN: {e}"))?;
+    let claim = capdag::MediaUrn::from_string(kind)
+        .map_err(|e| format!("detection read the content as '{kind}', which is no media URN: {e}"))?;
     let text = String::from_utf8(bytes).map_err(|e| format!("the content read back as '{claim}' is not UTF-8: {e}"))?;
     Ok(SavedFile { text, label: claim })
 }
