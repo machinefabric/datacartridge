@@ -963,8 +963,8 @@ fn json_objects_to_yaml(objects: &[serde_json::Value]) -> Result<Vec<u8>> {
 // ADAPTER SELECTION
 // =============================================================================
 
-/// Data format content inspection adapter.
-/// Detects JSON, NDJSON, CSV, TSV, PSV, YAML, XML, and TOML formats.
+/// Data format content inspection adapter: claims the one kind a JSON,
+/// NDJSON, YAML or XML file's bytes are ([`adapter::detect_data_media_urns`]).
 struct DataAdapterSelectionOp;
 
 #[async_trait]

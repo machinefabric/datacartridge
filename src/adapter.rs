@@ -242,12 +242,10 @@ mod tests {
         assert!(urns.is_empty());
     }
 
-    /// An extension this adapter doesn't own returns the empty
-    /// vec — datacartridge handles only the structured-data
-    /// formats (JSON, CSV, etc.); a `.txt` file is not its
-    /// concern. Emitting `media:enc=utf8` here would step on
-    /// txtcartridge's adapter and would also be wrong (no JSON
-    /// detection has happened).
+    /// An extension this adapter does not read returns the empty
+    /// vec: it claims kinds only of JSON, NDJSON, YAML and XML
+    /// files, whose extensions each name several kinds that only
+    /// parsing tells apart. Of any other file it claims nothing.
     #[test]
     fn test0012_unknown_extension_returns_empty() {
         let urns = detect_data_media_urns(b"some text", "xyz");
