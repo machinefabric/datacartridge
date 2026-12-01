@@ -53,6 +53,20 @@ fn build_manifest() -> CapManifest {
     manifest_of(CAP_SNAPSHOTS)
 }
 
+/// The kinds this cartridge tells apart by parsing: JSON, NDJSON, YAML and
+/// XML each name several (a record, a list, a list of records). CSV, TSV, PSV
+/// and TOML name one kind each, which their extension already presumes, so it
+/// inspects none of them.
+const ADAPTER_URNS: [&str; 4] = ["media:enc=utf8;fmt=json", "media:enc=utf8;fmt=ndjson", "media:enc=utf8;fmt=yaml", "media:ext=xml"];
+
+/// Whether a kind lies under one of this cartridge's adapters, so that what a
+/// file of it is, detection asks this cartridge.
+fn owned_by_an_adapter(kind: &capdag::MediaUrn) -> bool {
+    ADAPTER_URNS.iter().any(|adapter| {
+        kind.conforms_to(&capdag::MediaUrn::from_string(adapter).expect("an adapter URN of this cartridge is a media URN"))
+    })
+}
+
 /// The manifest of the cap-def snapshots `snapshots`, with the identity cap first.
 fn manifest_of(snapshots: &str) -> CapManifest {
     let mut all_caps: Vec<capdag::Cap> = serde_json::from_str(snapshots)
@@ -62,16 +76,7 @@ fn manifest_of(snapshots: &str) -> CapManifest {
     let data_group = CapGroup {
         name: "data-formats".to_string(),
         caps: all_caps, // identity_cap() is already first in all_caps
-        // The kinds this cartridge tells apart by parsing: JSON, NDJSON, YAML
-        // and XML each name several (a record, a list, a list of records).
-        // CSV, TSV, PSV and TOML name one kind each, which their extension
-        // already presumes, so it inspects none of them.
-        adapter_urns: vec![
-            "media:enc=utf8;fmt=json".to_string(),
-            "media:enc=utf8;fmt=ndjson".to_string(),
-            "media:enc=utf8;fmt=yaml".to_string(),
-            "media:ext=xml".to_string(),
-        ],
+        adapter_urns: ADAPTER_URNS.iter().map(|urn| urn.to_string()).collect(),
     };
 
     CapManifest::new(
@@ -297,20 +302,23 @@ fn written_kinds(cap: &capdag::Cap, media: &[capdag::StoredMediaDef]) -> Vec<Wri
         .collect()
 }
 
-/// The kind `bytes` read back as: the one kind whose rules they meet, or, when
-/// they meet none, the one kind that declares no rules — the presumption the
-/// bytes did not outweigh. More than one, or none, is a defect of the kinds,
-/// named; an invalid pattern is a defect of its definition, named.
+/// The kind `bytes` read back as, as detection judges them: the one kind
+/// whose rules they meet, or, when they meet none, the one kind that declares
+/// no rules and that they do not refute (a kind saying `enc=utf8` is refuted
+/// by bytes that are no UTF-8) — the presumption the bytes did not outweigh.
+/// More than one, or none, is named; an invalid pattern is a defect of its
+/// definition, named.
 fn read_back(bytes: &[u8], kinds: &[WrittenKind]) -> Result<capdag::MediaUrn, String> {
+    use capdag::input_resolver::detection::{content_verdict, Content, ContentVerdict};
     let mut proven = Vec::new();
+    let mut presumed: Vec<&capdag::MediaUrn> = Vec::new();
     for kind in kinds {
-        if let Some(rules) = &kind.rules {
-            if rules.content_meets(capdag::input_resolver::detection::Content::whole(bytes), &kind.urn.to_string())? {
-                proven.push(&kind.urn);
-            }
+        match content_verdict(Content::whole(bytes), &kind.urn, kind.rules.as_ref())? {
+            ContentVerdict::Met => proven.push(&kind.urn),
+            ContentVerdict::Unruled => presumed.push(&kind.urn),
+            ContentVerdict::Unmet => {}
         }
     }
-    let presumed: Vec<&capdag::MediaUrn> = kinds.iter().filter(|k| k.rules.is_none()).map(|k| &k.urn).collect();
     let names = |urns: &[&capdag::MediaUrn]| urns.iter().map(|u| u.to_string()).collect::<Vec<_>>().join(", ");
     match (proven.as_slice(), presumed.as_slice()) {
         ([one], _) => Ok((*one).clone()),
@@ -437,14 +445,28 @@ struct SavedFile {
 /// save cannot write them as the file it gives. Whether that type lies inside
 /// what the cap gives is not decided here: the runtime refuses a label outside
 /// the cap's declared output when the save states it.
-fn saved_file(bytes: Vec<u8>, ext: &str) -> Result<SavedFile, String> {
-    let inspected = &bytes[..bytes.len().min(capdag::MAX_CONTENT_INSPECTION_BYTES)];
-    let claims = adapter::detect_data_media_urns(inspected, ext);
-    let [kind] = claims.as_slice() else {
-        return Err(format!("the content does not read back as a .{ext} file"));
+fn saved_file(bytes: Vec<u8>, ext: &str, kinds: &[WrittenKind]) -> Result<SavedFile, String> {
+    // What a file of the kinds the save gives is, detection asks this
+    // cartridge where its adapters own them, and reads from their
+    // definitions' content rules where they do not.
+    let owned = kinds.iter().filter(|kind| owned_by_an_adapter(&kind.urn)).count();
+    let claim = if owned == kinds.len() {
+        let inspected = &bytes[..bytes.len().min(capdag::MAX_CONTENT_INSPECTION_BYTES)];
+        let claims = adapter::detect_data_media_urns(inspected, ext);
+        let [kind] = claims.as_slice() else {
+            return Err(format!("the content does not read back as a .{ext} file"));
+        };
+        capdag::MediaUrn::from_string(kind)
+            .map_err(|e| format!("detection read the content as '{kind}', which is no media URN: {e}"))?
+    } else if owned == 0 {
+        read_back(&bytes, kinds).map_err(|e| format!("the content does not read back as a .{ext} file: {e}"))?
+    } else {
+        let names: Vec<String> = kinds.iter().map(|kind| kind.urn.to_string()).collect();
+        return Err(format!(
+            "a .{ext} save gives kinds of which this cartridge's adapters own some and not others: {}",
+            names.join(", ")
+        ));
     };
-    let claim = capdag::MediaUrn::from_string(kind)
-        .map_err(|e| format!("detection read the content as '{kind}', which is no media URN: {e}"))?;
     let text = String::from_utf8(bytes).map_err(|e| format!("the content read back as '{claim}' is not UTF-8: {e}"))?;
     Ok(SavedFile { text, label: claim })
 }
@@ -454,6 +476,7 @@ fn saved_file(bytes: Vec<u8>, ext: &str) -> Result<SavedFile, String> {
 struct SaveAsFileOp {
     ext: String,
     in_media: String,
+    kinds: Vec<WrittenKind>,
 }
 
 #[async_trait]
@@ -491,7 +514,7 @@ impl Op<()> for SaveAsFileOp {
         // Content a save cannot write as its file is the save's own failure,
         // not the caller's input: the cap takes content of a shape its file
         // reads back as.
-        let saved = saved_file(bytes, &self.ext).map_err(OpError::ExecutionFailed)?;
+        let saved = saved_file(bytes, &self.ext, &self.kinds).map_err(OpError::ExecutionFailed)?;
 
         output
             .label(&saved.label)
@@ -1144,12 +1167,12 @@ fn register_conversions(runtime: &mut CartridgeRuntime, conversions: Vec<Defined
 /// Register each save cap under the URN of its embedded definition. The file type it
 /// writes is the definition's output, and the extension is that type's `ext`; an output
 /// with no exact extension is a defect of the definition.
-fn register_saves(runtime: &mut CartridgeRuntime, saves: Vec<DefinedStep>) {
-    for step in saves {
+fn register_saves(runtime: &mut CartridgeRuntime, saves: Vec<(DefinedStep, Vec<WrittenKind>)>) {
+    for (step, kinds) in saves {
         let ext = save_file_extension(&step);
         let in_media = step.in_media;
         runtime.register_op(&step.urn, move || {
-            Box::new(SaveAsFileOp { ext: ext.clone(), in_media: in_media.clone() })
+            Box::new(SaveAsFileOp { ext: ext.clone(), in_media: in_media.clone(), kinds: kinds.clone() })
         });
     }
 }
@@ -1189,7 +1212,10 @@ fn runtime_for(manifest: CapManifest, media: &[capdag::StoredMediaDef]) -> Cartr
     let json_object_collects = defined_steps(&manifest, &JSON_OBJECT_COLLECTS);
     let csv_record_collects = defined_steps(&manifest, &CSV_RECORD_COLLECTS);
     let yaml_mapping_collects = defined_steps(&manifest, &YAML_MAPPING_COLLECTS);
-    let saves = defined_steps(&manifest, &SAVES_AS_FILE);
+    let saves: Vec<(DefinedStep, Vec<WrittenKind>)> = defined_steps(&manifest, &SAVES_AS_FILE)
+        .into_iter()
+        .zip(SAVES_AS_FILE.iter().map(|alias| written_kinds(&embedded_cap(&manifest, alias), &media)))
+        .collect();
     let aliased: Vec<(String, fn() -> Box<dyn Op<()>>)> = OPS_BY_ALIAS
         .iter()
         .map(|(alias, op)| (embedded_cap(&manifest, alias).urn_string(), *op))
@@ -2480,10 +2506,12 @@ mod tests {
 
     /// The extension a save cap writes, by the same lookup `register_saves`
     /// makes, and the cap its embedded definition declares.
-    fn save_as(alias: &str) -> (String, capdag::CapUrn) {
-        let step = defined_steps(&build_manifest(), &[alias]).remove(0);
+    fn save_as(alias: &str) -> (String, capdag::CapUrn, Vec<WrittenKind>) {
+        let manifest = build_manifest();
+        let step = defined_steps(&manifest, &[alias]).remove(0);
         let cap = capdag::CapUrn::from_string(&step.urn).unwrap();
-        (save_file_extension(&step), cap)
+        let kinds = written_kinds(&embedded_cap(&manifest, alias), &embedded_media());
+        (save_file_extension(&step), cap, kinds)
     }
 
     // TEST7314: each save cap writes content of its own shape unchanged: what it
@@ -2509,9 +2537,9 @@ mod tests {
         assert_eq!(shapes.len(), SAVES_AS_FILE.len(), "every save cap is tested");
         for (alias, contents) in shapes {
             assert!(SAVES_AS_FILE.contains(&alias), "{alias} is registered");
-            let (ext, cap) = save_as(alias);
+            let (ext, cap, kinds) = save_as(alias);
             for content in contents {
-                let written = saved_file(content.as_bytes().to_vec(), &ext)
+                let written = saved_file(content.as_bytes().to_vec(), &ext, &kinds)
                     .unwrap_or_else(|e| panic!("{alias} must write {content:?}: {e}"));
                 assert_eq!(written.text, *content, "{alias} writes the bytes unchanged");
                 assert!(cap.declared_output_holds(&written.label).unwrap(), "{alias} gives {}", written.label);
@@ -2548,8 +2576,8 @@ mod tests {
             ("save-as-json-value", "42", "media:enc=utf8;ext=json;fmt=json"),
             ("save-as-csv", "a,b\n1,2", "media:enc=utf8;ext=csv;fmt=csv;list;record"),
         ] {
-            let (ext, cap) = save_as(alias);
-            let written = saved_file(content.as_bytes().to_vec(), &ext)
+            let (ext, cap, kinds) = save_as(alias);
+            let written = saved_file(content.as_bytes().to_vec(), &ext, &kinds)
                 .unwrap_or_else(|e| panic!("{alias} must write {content:?}: {e}"));
             let expected = capdag::MediaUrn::from_string(label).unwrap();
             assert_eq!(written.label, expected, "{alias} labels {content:?} '{}', not '{expected}'", written.label);
@@ -3184,8 +3212,10 @@ mod tests {
             .filter(|cap| !cap["aliases"].as_array().unwrap().iter().any(|a| a == "repair-csv"))
             .collect();
         let manifest = manifest_of(&serde_json::to_string(&snapshots).unwrap());
-        let refused = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| runtime_for(manifest, &embedded_media())))
-            .expect_err("a runtime without repair-csv's definition must not start");
+        let refused = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| runtime_for(manifest, &embedded_media()))) {
+            Ok(_) => panic!("a runtime without repair-csv's definition must not start"),
+            Err(refused) => refused,
+        };
         let message = refused
             .downcast_ref::<String>()
             .cloned()
