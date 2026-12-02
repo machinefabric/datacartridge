@@ -2605,8 +2605,8 @@ mod tests {
     }
 
     // TEST8485: save-as-txt's embedded cap carries the prose and pip
-    // requirements definitions, at the manifest's versions: pip requirements
-    // with its content pattern, prose with no rules.
+    // requirements definitions, at the versions fabric manifest 19 publishes
+    // them at: pip requirements with its content pattern, prose with no rules.
     #[test]
     fn test8485_save_as_txt_is_held_with_the_prose_and_pip_requirements_definitions() {
         let media = embedded_media();
@@ -2617,13 +2617,14 @@ mod tests {
                 .find(|def| capdag::MediaUrn::from_string(&def.urn).is_ok_and(|u| u.is_equivalent(&wanted)))
                 .unwrap_or_else(|| panic!("the embedded media definitions hold '{urn}'"))
         };
-        for urn in [
-            "media:enc=utf8;text=prose",
-            "media:enc=utf8;text=pip-requirements",
-            "media:enc=utf8;ext=txt;text=prose",
-            "media:enc=utf8;ext=txt;text=pip-requirements",
+        assert_eq!(capdag::FABRIC_MANIFEST_VERSION, 19, "the versions below are the ones manifest 19 publishes");
+        for (urn, version) in [
+            ("media:enc=utf8;text=prose", 3),
+            ("media:enc=utf8;text=pip-requirements", 3),
+            ("media:enc=utf8;ext=txt;text=prose", 7),
+            ("media:enc=utf8;ext=txt;text=pip-requirements", 1),
         ] {
-            assert!(held(urn).version >= 1, "{urn} is held at the version its manifest pins");
+            assert_eq!(held(urn).version, version, "{urn} is held at the version manifest 19 pins");
         }
         let pip = held("media:enc=utf8;ext=txt;text=pip-requirements");
         assert!(pip.validation.as_ref().is_some_and(|rules| rules.pattern.is_some()), "pip requirements is proven by a pattern");
