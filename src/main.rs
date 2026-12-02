@@ -155,7 +155,7 @@ impl Op<()> for ConvertFormatOp {
         let input_meta = capdag::find_stream_meta(&streams, &self.in_media).cloned();
         output.start(false, input_meta)
             .map_err(|e| OpError::ExecutionFailed(e.to_string()))?;
-        output.progress(0.10, "Converting format");
+        output.progress(0.10, "Converting format")?;
         output.log("info", capdag::AttributionClass::Internal, &format!(
             "[convert_format] converting {:?} -> {:?}, {} bytes input",
             from, to, data.len()
@@ -163,7 +163,7 @@ impl Op<()> for ConvertFormatOp {
         let result = convert(from, to, data)
             .map_err(|e| input_arg_error("INVALID_INPUT", e.to_string(), &self.in_media))?;
 
-        output.progress(0.90, "Encoding output");
+        output.progress(0.90, "Encoding output")?;
         let cbor_value = ciborium::Value::Text(
             String::from_utf8(result)
                 .map_err(|e| OpError::ExecutionFailed(format!("Output is not valid UTF-8: {}", e)))?,
@@ -218,12 +218,12 @@ impl Op<()> for CoerceOp {
         let input_meta = capdag::find_stream_meta(&streams, in_media).cloned();
         output.start(false, input_meta)
             .map_err(|e| OpError::ExecutionFailed(e.to_string()))?;
-        output.progress(0.10, "Coercing type");
+        output.progress(0.10, "Coercing type")?;
 
         let result = coerce(data, self.source_type, self.target_type)
             .map_err(|e| input_arg_error("INVALID_INPUT", e.to_string(), in_media))?;
 
-        output.progress(0.90, "Encoding output");
+        output.progress(0.90, "Encoding output")?;
         let cbor_value = ciborium::Value::Text(
             String::from_utf8(result)
                 .map_err(|e| OpError::ExecutionFailed(format!("Coercion output is not valid UTF-8: {}", e)))?,
@@ -569,7 +569,7 @@ impl Op<()> for CollectJsonObjectsOp {
 
         output.start(false, None)
             .map_err(|e| OpError::ExecutionFailed(e.to_string()))?;
-        output.progress(0.50, "Collecting objects");
+        output.progress(0.50, "Collecting objects")?;
 
         let result = collect_json_objects_to(&json_items, &self.out_media)
             .map_err(|e| OpError::ExecutionFailed(e.to_string()))?;
@@ -769,7 +769,7 @@ impl Op<()> for DecimateSequenceOp {
                 "decimate-sequence: kept {} of {} items (every {})",
                 emitted, total, keep_every
             ),
-        );
+        )?;
         Ok(())
     }
 
@@ -810,7 +810,7 @@ impl Op<()> for CollectRecordsOp {
 
         output.start(false, None)
             .map_err(|e| OpError::ExecutionFailed(e.to_string()))?;
-        output.progress(0.50, "Collecting records");
+        output.progress(0.50, "Collecting records")?;
 
         let result = collect_records_to(&raw_items, &self.in_media, &self.out_media)
             .map_err(|e| OpError::ExecutionFailed(e.to_string()))?;
@@ -1251,7 +1251,7 @@ fn runtime_for(manifest: CapManifest, media: &[capdag::StoredMediaDef]) -> Cartr
     register_saves(&mut runtime, saves);
 
     // Semantic-primitive judgment caps: register each Op under its canonical
-    // cap URN (the same URNs advertised by semantic::semantic_caps()).
+    // cap URN (the URNs the embedded cap snapshots advertise).
     semantic::register_semantic_ops(&mut runtime);
 
     // Steps over time series (MarketOS's), each under its embedded definition's URN.
@@ -1852,7 +1852,7 @@ impl Op<()> for RepairJsonOp {
         output
             .start(false, input_meta)
             .map_err(|e| OpError::ExecutionFailed(e.to_string()))?;
-        output.progress(0.10, "Repairing JSON");
+        output.progress(0.10, "Repairing JSON")?;
 
         let (value, repairs) = repair::repair_json(&text)
             .map_err(|e| input_arg_error("INVALID_INPUT", e.to_string(), "media:enc=utf8"))?;
@@ -1912,7 +1912,7 @@ impl Op<()> for RepairCsvOp {
         output
             .start(false, input_meta)
             .map_err(|e| OpError::ExecutionFailed(e.to_string()))?;
-        output.progress(0.10, "Repairing CSV");
+        output.progress(0.10, "Repairing CSV")?;
 
         let (repaired, repairs) = repair::repair_csv(data)
             .map_err(|e| input_arg_error("INVALID_INPUT", e.to_string(), "media:enc=utf8"))?;
@@ -2032,7 +2032,7 @@ impl Op<()> for EditOp {
         output
             .start(false, input_meta)
             .map_err(|e| OpError::ExecutionFailed(e.to_string()))?;
-        output.progress(0.05, "Sampling data structure");
+        output.progress(0.05, "Sampling data structure")?;
 
         // Bounded structural sample: field names + JSON types from the
         // first records. The model routes on structure, never on data.
@@ -2076,7 +2076,7 @@ impl Op<()> for EditOp {
         // inference params (temperature/seed pinned; the nine configurable params from
         // this cap's delivered arg streams).
         let inference_params = crate::semantic::resolve_judgment_params(&streams)?;
-        output.progress(0.15, "Generating transform program");
+        output.progress(0.15, "Generating transform program")?;
         let program_json = invoke_constrained_peer(
             req.peer(),
             output,
@@ -2096,7 +2096,7 @@ impl Op<()> for EditOp {
         let program = transform::parse_program(&program_json)
             .map_err(|e| OpError::ExecutionFailed(e.to_string()))?;
 
-        output.progress(0.75, "Applying transform program");
+        output.progress(0.75, "Applying transform program")?;
         let result = transform::apply_program(&program, &data)
             .map_err(|e| OpError::ExecutionFailed(e.to_string()))?;
 
@@ -2317,38 +2317,29 @@ pub(crate) async fn invoke_constrained_peer(
     let mut line_buffer = String::new();
     while let Some(item) = response.recv().await {
         match item {
-            capdag::PeerResponseItem::Log(frame) => {
-                let level = frame
-                    .log_level()
-                    .ok_or_else(|| anyhow::anyhow!("peer LOG frame missing required text level"))?;
-                let message = frame
-                    .log_message()
-                    .ok_or_else(|| anyhow::anyhow!("peer LOG frame missing required text message"))?;
-                if level == "progress" {
-                    let progress = frame.log_progress().ok_or_else(|| {
-                        anyhow::anyhow!("peer progress LOG frame missing numeric progress")
-                    })?;
+            capdag::PeerResponseItem::Log(frame) => match frame
+                .log_record()
+                .map_err(|error| anyhow::anyhow!("the inference cap sent {error}"))?
+            {
+                capdag::LogRecord::Progress { progress, message } => {
                     output.progress(
-                        progress_base + progress.clamp(0.0, 1.0) * progress_weight,
+                        capdag::map_progress(progress, progress_base, progress_weight),
                         message,
-                    );
-                } else {
-                    let attribution_class = frame
-                        .attribution_class()
-                        .map_err(|error| anyhow::anyhow!("invalid peer LOG attribution: {error}"))?;
-                    match frame.attribution_arg_urn().map_err(|error| {
-                        anyhow::anyhow!("invalid peer LOG argument attribution: {error}")
-                    })? {
-                        Some(arg_urn) => output.log_for_argument(
-                            level,
-                            attribution_class,
-                            message,
-                            arg_urn,
-                        ),
-                        None => output.log(level, attribution_class, message),
-                    }
+                    )?;
                 }
-            }
+                capdag::LogRecord::Diagnostic {
+                    level,
+                    message,
+                    class,
+                    arg_urn: Some(arg_urn),
+                } => output.log_for_argument(level, class, message, arg_urn),
+                capdag::LogRecord::Diagnostic {
+                    level,
+                    message,
+                    class,
+                    arg_urn: None,
+                } => output.log(level, class, message),
+            },
             // Another output the inference cap declares: the answer is its
             // main output, and nothing here reads the others.
             capdag::PeerResponseItem::Output { .. } => {}

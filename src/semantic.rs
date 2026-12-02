@@ -1616,9 +1616,9 @@ impl Op<()> for SummarizeOp {
 // =============================================================================
 
 /// Register every semantic-cap Op with the cartridge runtime under its
-/// canonical cap URN — the same URNs `semantic_caps()` advertises, from the
-/// canonical `capdag::standard` builders, so advertised and dispatched URNs are
-/// byte-identical (the catalog-drift guard dispatches by URN).
+/// canonical cap URN, from the canonical `capdag::standard` builders: the URNs
+/// the embedded cap snapshots advertise (the catalog-drift guard dispatches by
+/// URN).
 pub fn register_semantic_ops(runtime: &mut capdag::CartridgeRuntime) {
     use capdag::standard;
     let en = "en";
@@ -1635,368 +1635,6 @@ pub fn register_semantic_ops(runtime: &mut capdag::CartridgeRuntime) {
     runtime.register_op(&standard::ask_urn(en).to_string(), || Box::new(AskOp));
     runtime.register_op(&standard::explain_urn(en).to_string(), || Box::new(ExplainOp));
     runtime.register_op(&standard::summarize_urn(en).to_string(), || Box::new(SummarizeOp));
-}
-
-// -----------------------------------------------------------------------------
-// MANIFEST CAP DEFINITIONS
-// -----------------------------------------------------------------------------
-// These mirror fabric/caps/{cap}-en.toml exactly (the fabric catalog these caps
-// were served from while they lived in the engine). URNs come from the same
-// `capdag::standard` builders `semantic_ops()` registers, so advertised and
-// registered URNs are identical.
-
-/// The `--model-spec` arg every semantic cap shares (default = the fabric
-/// catalog's declared default GGUF LLM).
-fn model_spec_arg() -> capdag::CapArg {
-    let mut a = capdag::CapArg::with_description(
-        "media:enc=utf8;gguf;llm;model-spec;tokenizer-embedded-gguf",
-        "model-spec",
-        false,
-        vec![capdag::ArgSource::CliFlag { cli_flag: "--model-spec".to_string() }],
-        "Model spec used for the constrained inference".to_string(),
-    );
-    a.default_value = Some(serde_json::json!(DEFAULT_LLM_MODEL));
-    a
-}
-
-/// A numeric CLI-flag inference-param arg with its default. The URN is a config
-/// setting URN, so the engine's settings stack can override the fabric-toml default
-/// per cap/model/user; the value the cartridge receives is whatever was resolved.
-fn num_arg(media: &str, flag: &str, desc: &str, default: serde_json::Value) -> capdag::CapArg {
-    let mut a = capdag::CapArg::with_description(
-        media,
-        flag_name(flag),
-        false,
-        vec![capdag::ArgSource::CliFlag { cli_flag: flag.to_string() }],
-        desc.to_string(),
-    );
-    a.default_value = Some(default);
-    a
-}
-
-/// The nine configurable inference-param args every LLM cap shares. Temperature and
-/// seed are deliberately excluded (see the module's INFERENCE PARAMETERS notes):
-/// judgment caps are deterministic and do not expose them. Defaults mirror the
-/// fabric tomls exactly. Shared with the `edit` cap in `main.rs`.
-pub(crate) fn inference_args() -> Vec<capdag::CapArg> {
-    vec![
-        num_arg(MAX_TOKENS_URN, "--max-tokens", "Maximum tokens to generate", serde_json::json!(DEFAULT_MAX_TOKENS)),
-        num_arg(TOP_K_URN, "--top-k", "Top-k sampling parameter", serde_json::json!(DEFAULT_TOP_K)),
-        num_arg(TOP_P_URN, "--top-p", "Top-p (nucleus) sampling parameter", serde_json::json!(DEFAULT_TOP_P)),
-        num_arg(MIN_P_URN, "--min-p", "Minimum-probability sampling parameter", serde_json::json!(DEFAULT_MIN_P)),
-        num_arg(REPEAT_PENALTY_URN, "--repeat-penalty", "Repetition penalty for token sampling", serde_json::json!(DEFAULT_REPEAT_PENALTY)),
-        num_arg(MAX_CONTEXT_URN, "--max-context-length", "Maximum context length", serde_json::json!(DEFAULT_MAX_CONTEXT)),
-        num_arg(BATCH_SIZE_URN, "--batch-size", "Batch size for processing", serde_json::json!(DEFAULT_BATCH_SIZE)),
-        num_arg(ROPE_BASE_URN, "--rope-freq-base", "RoPE frequency base", serde_json::json!(DEFAULT_ROPE_BASE)),
-        num_arg(ROPE_SCALE_URN, "--rope-freq-scale", "RoPE frequency scale parameter", serde_json::json!(DEFAULT_ROPE_SCALE)),
-    ]
-}
-
-/// The temperature + seed args — declared only by the one free-generation cap
-/// (`generate_json`), whose output is not required to be reproducible.
-fn sampling_temperature_args() -> Vec<capdag::CapArg> {
-    vec![
-        num_arg(TEMPERATURE_URN, "--temperature", "Sampling temperature", serde_json::json!(DEFAULT_TEMPERATURE)),
-        num_arg(SEED_URN, "--seed", "Random seed for reproducible sampling", serde_json::json!(DEFAULT_SEED)),
-    ]
-}
-
-/// Add the shared LLM control args (`--model-spec` + the nine configurable inference
-/// params) to a cap — the set every constrained-inference cap carries.
-fn add_llm_args(cap: &mut capdag::Cap) {
-    cap.add_arg(model_spec_arg());
-    for a in inference_args() {
-        cap.add_arg(a);
-    }
-}
-
-/// The name the fabric gives an arg read from a CLI flag: the flag without
-/// its dashes (`--max-tokens` → `max-tokens`). The cap's TOML is the
-/// definition; these must agree with it.
-fn flag_name(flag: &str) -> &str {
-    let name = flag.trim_start_matches('-');
-    assert!(!name.is_empty() && name.len() < flag.len(), "'{flag}' is not a CLI flag");
-    name
-}
-
-/// The primary content arg (stdin / positional 0) every semantic cap shares:
-/// plain text, as every cap that reads text as language takes.
-fn content_arg(desc: &str) -> capdag::CapArg {
-    capdag::CapArg::with_description(
-        capdag::MEDIA_PLAIN_TEXT,
-        "input",
-        true,
-        vec![
-            capdag::ArgSource::Stdin { stdin: capdag::MEDIA_PLAIN_TEXT.to_string() },
-            capdag::ArgSource::Position { position: 0 },
-        ],
-        desc.to_string(),
-    )
-}
-
-/// The optional `--language` arg (present only on the caps whose toml declares
-/// it: generate-json, make-decision, make-multiple-decisions).
-fn language_arg() -> capdag::CapArg {
-    let mut a = capdag::CapArg::with_description(
-        "media:enc=utf8;language-code",
-        "language",
-        false,
-        vec![capdag::ArgSource::CliFlag { cli_flag: "--language".to_string() }],
-        "Language code for processing".to_string(),
-    );
-    a.default_value = Some(serde_json::json!("en"));
-    a
-}
-
-/// A required CLI-flag arg.
-fn flag_arg(media: &str, flag: &str, desc: &str) -> capdag::CapArg {
-    capdag::CapArg::with_description(
-        media,
-        flag_name(flag),
-        true,
-        vec![capdag::ArgSource::CliFlag { cli_flag: flag.to_string() }],
-        desc.to_string(),
-    )
-}
-
-/// An optional CLI-flag arg, optionally carrying a default value.
-fn opt_flag_arg(media: &str, flag: &str, desc: &str, default: Option<serde_json::Value>) -> capdag::CapArg {
-    let mut a = capdag::CapArg::with_description(
-        media,
-        flag_name(flag),
-        false,
-        vec![capdag::ArgSource::CliFlag { cli_flag: flag.to_string() }],
-        desc.to_string(),
-    );
-    a.default_value = default;
-    a
-}
-
-/// The full manifest definitions for the 13 semantic caps.
-pub fn semantic_caps() -> Vec<capdag::Cap> {
-    use capdag::{standard, Cap, CapOutput};
-    let en = "en";
-    let judgment_out = "media:enc=utf8;fmt=json;record;semantic-judgment";
-    let mut caps: Vec<Cap> = Vec::new();
-
-    // generate_json
-    {
-        let mut cap = Cap::with_description(
-            standard::generate_json_urn(en),
-            "Generate JSON".to_string(),
-            vec!["generate_json".to_string()],
-            "Produce a JSON object matching a caller-supplied schema from content, guaranteed valid via constrained generation.".to_string());
-        cap.add_arg(content_arg("Content to analyze"));
-        cap.add_arg(flag_arg("media:enc=utf8;fmt=json;json-schema;record", "--schema", "The JSON Schema the output must match"));
-        cap.add_arg(language_arg());
-        add_llm_args(&mut cap);
-        // generate_json is the one non-deterministic cap: temperature/seed are real,
-        // configurable args here (they are intrinsic constants on the judgment caps).
-        for a in sampling_temperature_args() {
-            cap.add_arg(a);
-        }
-        cap.add_output(CapOutput::new("media:enc=utf8;fmt=json;record", "output", "JSON object conforming to the supplied schema."));
-        caps.push(cap);
-    }
-
-    // extract
-    {
-        let mut cap = Cap::with_description(
-            standard::extract_urn(en),
-            "Extract".to_string(),
-            vec!["extract".to_string()],
-            "Extract the fields described by a schema from content, wrapped in the semantic-judgment envelope.".to_string());
-        cap.add_arg(content_arg("Content to extract from"));
-        cap.add_arg(flag_arg("media:enc=utf8;fmt=json;json-schema;record", "--schema", "The JSON Schema describing the fields to extract"));
-        add_llm_args(&mut cap);
-        cap.add_output(CapOutput::new(judgment_out, "output", "Semantic-judgment record: result (instance of the supplied schema), confidence, reason"));
-        caps.push(cap);
-    }
-
-    // make_decision
-    {
-        let mut cap = Cap::with_description(
-            standard::make_decision_urn(en),
-            "Make a Decision".to_string(),
-            vec!["make_decision".to_string()],
-            "Make a single binary (yes/no, true/false) decision based on content and a question".to_string());
-        cap.add_arg(content_arg("Content to analyze for the binary decision"));
-        cap.add_arg(flag_arg("media:enc=utf8;question", "--question", "The binary question to answer about the content"));
-        cap.add_arg(language_arg());
-        cap.add_arg(opt_flag_arg("media:integer;max-content-length;numeric", "--max-content-length", "Optional bound on content length in characters. 0 (the default) uses the whole content.", Some(serde_json::json!(0))));
-        cap.add_arg(opt_flag_arg("media:confidence-threshold;numeric", "--confidence-threshold", "Minimum confidence threshold for decisions", Some(serde_json::json!(0.7))));
-        add_llm_args(&mut cap);
-        cap.add_output(CapOutput::new("media:decision;enc=utf8;fmt=json;record", "output", "Binary decision result (true/false)"));
-        caps.push(cap);
-    }
-
-    // make_multiple_decisions
-    {
-        let mut cap = Cap::with_description(
-            standard::make_multiple_decisions_urn(en),
-            "Make Multiple Decisions".to_string(),
-            vec!["make_multiple_decisions".to_string()],
-            "Make several binary decisions about the same content in one constrained decode, one record per question.".to_string());
-        cap.add_arg(content_arg("Content to analyze for the binary decisions"));
-        cap.add_arg(flag_arg("media:enc=utf8;question", "--questions", "The binary questions (one per line) to answer about the content"));
-        cap.add_arg(language_arg());
-        cap.add_arg(opt_flag_arg("media:integer;max-content-length;numeric", "--max-content-length", "Optional bound on content length in characters. 0 (the default) uses the whole content.", Some(serde_json::json!(0))));
-        cap.add_arg(opt_flag_arg("media:confidence-threshold;numeric", "--confidence-threshold", "Minimum confidence threshold for decisions", Some(serde_json::json!(0.7))));
-        add_llm_args(&mut cap);
-        // is_sequence=true: this is the one semantic cap that emits a *sequence*
-        // (one decision record per question). It must match the fabric TOML's
-        // `[output] is_sequence = true`, else the cartridge runtime sets up a
-        // scalar output channel while the Op emits a sequence — the mismatch
-        // prepends a phantom empty item to the terminal.
-        cap.add_output(CapOutput::with_full_definition(
-            "media:decision;enc=utf8;fmt=json;record",
-            "output",
-            "One decision per question, each as a JSON object with identifier and value",
-            true,
-            false,
-            None,
-        ));
-        caps.push(cap);
-    }
-
-    // same
-    {
-        let mut cap = Cap::with_description(
-            standard::same_urn(en),
-            "Same".to_string(),
-            vec!["same".to_string()],
-            "Judge whether two items refer to the same thing, under an optional context.".to_string());
-        cap.add_arg(content_arg("The first item"));
-        cap.add_arg(capdag::CapArg::with_description(
-            "media:enc=utf8;second-item",
-            "second",
-            true,
-            vec![capdag::ArgSource::Position { position: 1 }],
-            "The second item".to_string(),
-        ));
-        cap.add_arg(opt_flag_arg("media:criterion;enc=utf8", "--context", "Optional context framing what \"the same\" means", None));
-        add_llm_args(&mut cap);
-        cap.add_output(CapOutput::new(judgment_out, "output", "Semantic-judgment record: same (bool), confidence (0-1), reason (one sentence)"));
-        caps.push(cap);
-    }
-
-    // classify
-    {
-        let mut cap = Cap::with_description(
-            standard::classify_urn(en),
-            "Classify".to_string(),
-            vec!["classify".to_string()],
-            "Assign content exactly one label from a caller-supplied set.".to_string());
-        cap.add_arg(content_arg("Content to classify"));
-        cap.add_arg(flag_arg("media:enc=utf8;label-set", "--labels", "The allowed labels, comma- or newline-separated (2..=64)"));
-        cap.add_arg(opt_flag_arg("media:criterion;enc=utf8", "--context", "Optional context framing the classification", None));
-        add_llm_args(&mut cap);
-        cap.add_output(CapOutput::new(judgment_out, "output", "Semantic-judgment record: label (from the allowed set), confidence (0-1), reason (one sentence)"));
-        caps.push(cap);
-    }
-
-    // score
-    {
-        let mut cap = Cap::with_description(
-            standard::score_urn(en),
-            "Score".to_string(),
-            vec!["score".to_string()],
-            "Score content on a caller-supplied integer scale against a rubric.".to_string());
-        cap.add_arg(content_arg("Content to score"));
-        cap.add_arg(flag_arg("media:enc=utf8;rubric", "--rubric", "The rubric describing what to score"));
-        cap.add_arg(opt_flag_arg("media:enc=utf8;scale", "--scale", "The integer scale as min..max (default 0..10)", Some(serde_json::json!("0..10"))));
-        add_llm_args(&mut cap);
-        cap.add_output(CapOutput::new(judgment_out, "output", "Semantic-judgment record: score (integer on the scale), confidence (0-1), reason (one sentence)"));
-        caps.push(cap);
-    }
-
-    // verify
-    {
-        let mut cap = Cap::with_description(
-            standard::verify_urn(en),
-            "Verify".to_string(),
-            vec!["verify".to_string()],
-            "Verify an artifact against requirements, returning pass/fail with violations.".to_string());
-        cap.add_arg(content_arg("The artifact to verify"));
-        cap.add_arg(flag_arg("media:enc=utf8;rubric", "--against", "The requirements to verify against"));
-        add_llm_args(&mut cap);
-        cap.add_output(CapOutput::new(judgment_out, "output", "Semantic-judgment record: pass (bool), violations (requirement/evidence/severity), confidence, reason"));
-        caps.push(cap);
-    }
-
-    // route
-    {
-        let mut cap = Cap::with_description(
-            standard::route_urn(en),
-            "Route".to_string(),
-            vec!["route".to_string()],
-            "Pick exactly one target from a caller-supplied contract set for the content.".to_string());
-        cap.add_arg(content_arg("Content to route"));
-        cap.add_arg(flag_arg("media:enc=utf8;fmt=json;record;target-set", "--targets", "A JSON object mapping target name to its contract description (2..=64)"));
-        add_llm_args(&mut cap);
-        cap.add_output(CapOutput::new(judgment_out, "output", "Semantic-judgment record: target (from the given set), confidence (0-1), reason (one sentence)"));
-        caps.push(cap);
-    }
-
-    // normalize
-    {
-        let mut cap = Cap::with_description(
-            standard::normalize_urn(en),
-            "Normalize".to_string(),
-            vec!["normalize".to_string()],
-            "Canonicalize a value to its standard form for a given entity type.".to_string());
-        cap.add_arg(content_arg("The value to normalize"));
-        cap.add_arg(flag_arg("media:enc=utf8;entity-type", "--type", "The entity type (e.g. date, currency, phone)"));
-        cap.add_arg(opt_flag_arg("media:enc=utf8;locale", "--locale", "Optional locale hint for normalization", None));
-        add_llm_args(&mut cap);
-        cap.add_output(CapOutput::new(judgment_out, "output", "Semantic-judgment record: canonical (string; empty with confidence 0.0 when unreadable), confidence, reason"));
-        caps.push(cap);
-    }
-
-    // ask
-    {
-        let mut cap = Cap::with_description(
-            standard::ask_urn(en),
-            "Ask".to_string(),
-            vec!["ask".to_string()],
-            "Answer a question about content with verbatim-quote evidence that is verified to occur in the content.".to_string());
-        cap.add_arg(content_arg("Content to answer against"));
-        cap.add_arg(flag_arg("media:enc=utf8;question", "--question", "The question to answer about the content"));
-        add_llm_args(&mut cap);
-        cap.add_output(CapOutput::new(judgment_out, "output", "Semantic-judgment record: answer, verified verbatim quotes, confidence, reason"));
-        caps.push(cap);
-    }
-
-    // explain
-    {
-        let mut cap = Cap::with_description(
-            standard::explain_urn(en),
-            "Explain".to_string(),
-            vec!["explain".to_string()],
-            "Propose a hypothesis for a goal, backed by verified evidence from the data plus next checks.".to_string());
-        cap.add_arg(content_arg("The data to explain"));
-        cap.add_arg(flag_arg("media:criterion;enc=utf8", "--goal", "The goal the explanation should serve"));
-        add_llm_args(&mut cap);
-        cap.add_output(CapOutput::new(judgment_out, "output", "Semantic-judgment record: hypothesis, verified evidence, next checks, confidence, reason"));
-        caps.push(cap);
-    }
-
-    // summarize
-    {
-        let mut cap = Cap::with_description(
-            standard::summarize_urn(en),
-            "Summarize".to_string(),
-            vec!["summarize".to_string()],
-            "Summarize content for a stated purpose, as plain text.".to_string());
-        cap.add_arg(content_arg("Content to summarize"));
-        cap.add_arg(flag_arg("media:criterion;enc=utf8", "--for", "The purpose the summary should serve"));
-        cap.add_arg(opt_flag_arg("media:integer;numeric;word-budget", "--budget", "Optional positive word budget for the summary", None));
-        add_llm_args(&mut cap);
-        cap.add_output(CapOutput::new("media:enc=utf8;ext=txt;text=prose", "output", "The purpose-driven summary as plain text"));
-        caps.push(cap);
-    }
-
-    caps
 }
 
 #[cfg(test)]
@@ -2200,23 +1838,51 @@ mod tests {
         assert_eq!(err.failure_arg_urn(), Some(TOP_P_URN));
     }
 
-    /// Every semantic cap declares all nine configurable inference args, so the engine
-    /// surfaces and delivers them. A cap that forgot `add_llm_args` would silently lose
-    /// its tunable inference params (and, with the reader's backstop, run on defaults
-    /// with no way to override) — this catches that.
+    /// The semantic caps this cartridge advertises, as its manifest (the
+    /// embedded cap snapshots) declares them.
+    fn advertised_semantic_caps() -> Vec<capdag::Cap> {
+        use capdag::standard;
+        let en = "en";
+        let semantic = [
+            standard::generate_json_urn(en),
+            standard::extract_urn(en),
+            standard::make_decision_urn(en),
+            standard::make_multiple_decisions_urn(en),
+            standard::same_urn(en),
+            standard::classify_urn(en),
+            standard::score_urn(en),
+            standard::verify_urn(en),
+            standard::route_urn(en),
+            standard::normalize_urn(en),
+            standard::ask_urn(en),
+            standard::explain_urn(en),
+            standard::summarize_urn(en),
+        ];
+        crate::build_manifest()
+            .all_caps()
+            .into_iter()
+            .filter(|cap| semantic.iter().any(|urn| urn.is_equivalent(&cap.urn)))
+            .cloned()
+            .collect()
+    }
+
+    /// Every semantic cap the cartridge advertises declares all nine configurable
+    /// inference args, so the engine surfaces and delivers them. A cap without them
+    /// would silently lose its tunable inference params (and, with the reader's
+    /// backstop, run on defaults with no way to override) — this catches that.
     #[test]
     fn test0303_llm_caps_declare_inference_args() {
         let required = [
             MAX_TOKENS_URN, TOP_K_URN, TOP_P_URN, MIN_P_URN, REPEAT_PENALTY_URN,
             MAX_CONTEXT_URN, BATCH_SIZE_URN, ROPE_BASE_URN, ROPE_SCALE_URN,
         ];
-        let caps = semantic_caps();
+        let caps = advertised_semantic_caps();
         for cap in &caps {
             for urn in required {
                 assert!(
                     cap.get_args().iter().any(|a| a.media_urn == urn),
                     "cap '{}' is missing inference arg '{}'",
-                    cap.urn.to_string(),
+                    cap.urn,
                     urn,
                 );
             }
@@ -2228,14 +1894,14 @@ mod tests {
     /// judgment caps keep determinism intrinsic and must NOT expose them.
     #[test]
     fn test11014_temperature_seed_only_on_generate_json() {
-        let caps = semantic_caps();
-        let gj_urn = capdag::standard::generate_json_urn("en").to_string();
-        let gj = caps.iter().find(|c| c.urn.to_string() == gj_urn).expect("generate_json cap present");
+        let caps = advertised_semantic_caps();
+        let gj_urn = capdag::standard::generate_json_urn("en");
+        let gj = caps.iter().find(|c| gj_urn.is_equivalent(&c.urn)).expect("generate_json cap present");
         assert!(gj.get_args().iter().any(|a| a.media_urn == TEMPERATURE_URN), "generate_json exposes temperature");
         assert!(gj.get_args().iter().any(|a| a.media_urn == SEED_URN), "generate_json exposes seed");
 
-        let summ_urn = capdag::standard::summarize_urn("en").to_string();
-        let summ = caps.iter().find(|c| c.urn.to_string() == summ_urn).expect("summarize cap present");
+        let summ_urn = capdag::standard::summarize_urn("en");
+        let summ = caps.iter().find(|c| summ_urn.is_equivalent(&c.urn)).expect("summarize cap present");
         assert!(
             !summ.get_args().iter().any(|a| a.media_urn == TEMPERATURE_URN),
             "judgment cap 'summarize' must not expose a configurable temperature",

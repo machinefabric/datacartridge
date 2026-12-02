@@ -21,6 +21,9 @@ description = "JSON/YAML/CSV format conversion cartridge for CapDAG"
 name = "datacartridge"
 path = "src/main.rs"
 
+[lints]
+workspace = true
+
 [dependencies]
 anyhow = "1.0"
 ciborium = "0.2"

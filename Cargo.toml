@@ -12,7 +12,7 @@ needless_range_loop = "allow"
 
 [package]
 name = "datacartridge"
-version = "1.270.1062"
+version = "1.271.1070"
 edition = "2021"
 license = "AGPL-3.0-or-later"
 description = "JSON/YAML/CSV format conversion cartridge for CapDAG"
@@ -20,6 +20,9 @@ description = "JSON/YAML/CSV format conversion cartridge for CapDAG"
 [[bin]]
 name = "datacartridge"
 path = "src/main.rs"
+
+[lints]
+workspace = true
 
 [dependencies]
 anyhow = "1.0"
