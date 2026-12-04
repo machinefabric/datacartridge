@@ -12,7 +12,7 @@ needless_range_loop = "allow"
 
 [package]
 name = "datacartridge"
-version = "1.275.1093"
+version = "1.276.1097"
 edition = "2021"
 license = "AGPL-3.0-or-later"
 description = "JSON/YAML/CSV format conversion cartridge for CapDAG"
@@ -35,7 +35,7 @@ tracing = "0.1"
 
 [dependencies.capdag]
 git = "https://github.com/machinefabric/capdag-rs"
-tag = "v1.1159.490"
+tag = "v1.1190.450"
 
 # The series steps, forecasts and the proved model they decide by (see crates/).
 [dependencies.datacartridge-core]
