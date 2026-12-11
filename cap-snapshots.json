@@ -1,8 +1,8 @@
 [
   {
     "urn": "cap:ask;constrained;in=\"media:enc=utf8;text=prose\";language=en;out=\"media:enc=utf8;fmt=json;record;semantic-judgment\"",
-    "version": 8,
-    "title": "Ask (Grounded Question Answering) (Constrained, English)",
+    "version": 9,
+    "title": "Answer a Question",
     "aliases": [
       "ask-en"
     ],
@@ -202,8 +202,8 @@
   },
   {
     "urn": "cap:classify;constrained;in=\"media:enc=utf8;text=prose\";language=en;out=\"media:enc=utf8;fmt=json;record;semantic-judgment\"",
-    "version": 8,
-    "title": "Classify (Closed-Set Labeling) (Constrained, English)",
+    "version": 9,
+    "title": "Classify",
     "aliases": [
       "classify-en"
     ],
@@ -416,7 +416,7 @@
   },
   {
     "urn": "cap:coerce;in=\"media:bool;list\";out=\"media:enc=utf8\"",
-    "version": 7,
+    "version": 8,
     "title": "Coerce Boolean Array to String",
     "aliases": [
       "coerce-boolean-array-to-string",
@@ -572,7 +572,7 @@
   },
   {
     "urn": "cap:coerce;in=media:bool;out=\"media:enc=utf8\"",
-    "version": 6,
+    "version": 7,
     "title": "Coerce Boolean to String",
     "aliases": [
       "coerce-boolean-to-string",
@@ -611,7 +611,7 @@
   },
   {
     "urn": "cap:coerce;in=\"media:integer;list;numeric\";out=\"media:enc=utf8\"",
-    "version": 7,
+    "version": 8,
     "title": "Coerce Integer Array to String",
     "aliases": [
       "coerce-integer-array-to-string",
@@ -766,7 +766,7 @@
   },
   {
     "urn": "cap:coerce;in=\"media:integer;numeric\";out=\"media:enc=utf8\"",
-    "version": 7,
+    "version": 8,
     "title": "Coerce Integer to String",
     "aliases": [
       "coerce-integer-to-string",
@@ -805,7 +805,7 @@
   },
   {
     "urn": "cap:coerce;in=\"media:list;numeric\";out=\"media:enc=utf8\"",
-    "version": 7,
+    "version": 8,
     "title": "Coerce Number Array to String",
     "aliases": [
       "coerce-number-array-to-string",
@@ -960,7 +960,7 @@
   },
   {
     "urn": "cap:coerce;in=media:numeric;out=\"media:enc=utf8\"",
-    "version": 7,
+    "version": 8,
     "title": "Coerce Number to String",
     "aliases": [
       "coerce-number-to-string",
@@ -999,7 +999,7 @@
   },
   {
     "urn": "cap:coerce;in=\"media:list;record\";out=\"media:enc=utf8\"",
-    "version": 7,
+    "version": 8,
     "title": "Coerce Object Array to String",
     "aliases": [
       "coerce-object-array-to-string",
@@ -1038,7 +1038,7 @@
   },
   {
     "urn": "cap:coerce;in=media:record;out=\"media:enc=utf8\"",
-    "version": 6,
+    "version": 7,
     "title": "Coerce Object to String",
     "aliases": [
       "coerce-object-to-string",
@@ -1077,7 +1077,7 @@
   },
   {
     "urn": "cap:coerce;in=\"media:enc=utf8;list\";out=\"media:enc=utf8\"",
-    "version": 6,
+    "version": 7,
     "title": "Coerce String Array to String",
     "aliases": [
       "coerce-string-array-to-string",
@@ -1116,7 +1116,7 @@
   },
   {
     "urn": "cap:coerce;in=\"media:enc=utf8\";out=media:bool",
-    "version": 5,
+    "version": 6,
     "title": "Coerce String to Boolean",
     "aliases": [
       "coerce-string-to-boolean"
@@ -1154,7 +1154,7 @@
   },
   {
     "urn": "cap:coerce;in=\"media:enc=utf8\";out=\"media:integer;numeric\"",
-    "version": 7,
+    "version": 8,
     "title": "Coerce String to Integer",
     "aliases": [
       "coerce-string-to-integer",
@@ -1193,7 +1193,7 @@
   },
   {
     "urn": "cap:coerce;in=\"media:enc=utf8\";out=media:numeric",
-    "version": 7,
+    "version": 8,
     "title": "Coerce String to Number",
     "aliases": [
       "coerce-string-to-number",
@@ -1232,7 +1232,7 @@
   },
   {
     "urn": "cap:coerce;in=\"media:enc=utf8\";out=\"media:enc=utf8;fmt=json;record\"",
-    "version": 7,
+    "version": 8,
     "title": "Coerce String to Object",
     "aliases": [
       "coerce-string-to-object",
@@ -2087,8 +2087,8 @@
   },
   {
     "urn": "cap:decimate-sequence;effect=none",
-    "version": 5,
-    "title": "Decimate Sequence",
+    "version": 6,
+    "title": "Keep Every Nth Item",
     "aliases": [
       "decimate-sequence"
     ],
@@ -2135,8 +2135,8 @@
   },
   {
     "urn": "cap:edit;in=\"media:enc=utf8;fmt=json;list;record\";out=\"media:enc=utf8;fmt=json;list;record\"",
-    "version": 7,
-    "title": "Edit (Instruction-Driven Transform)",
+    "version": 8,
+    "title": "Edit Records by Instruction",
     "aliases": [
       "edit-records"
     ],
@@ -2200,8 +2200,8 @@
   },
   {
     "urn": "cap:constrained;explain;in=\"media:enc=utf8;text=prose\";language=en;out=\"media:enc=utf8;fmt=json;record;semantic-judgment\"",
-    "version": 8,
-    "title": "Explain (Root-Cause Hypothesis) (Constrained, English)",
+    "version": 9,
+    "title": "Explain Root Cause",
     "aliases": [
       "explain-en"
     ],
@@ -2401,8 +2401,8 @@
   },
   {
     "urn": "cap:constrained;extract;in=\"media:enc=utf8;text=prose\";language=en;out=\"media:enc=utf8;fmt=json;record;semantic-judgment\"",
-    "version": 8,
-    "title": "Extract (Schema-Guided Extraction) (Constrained, English)",
+    "version": 9,
+    "title": "Extract Fields",
     "aliases": [
       "extract-en"
     ],
@@ -2602,8 +2602,8 @@
   },
   {
     "urn": "cap:constrained;generate-json;in=\"media:enc=utf8;text=prose\";language=en;out=\"media:enc=utf8;fmt=json;record\"",
-    "version": 8,
-    "title": "Generate JSON (Constrained, English)",
+    "version": 9,
+    "title": "Generate JSON",
     "aliases": [
       "generate-json-en",
       "generate-json"
@@ -2846,8 +2846,8 @@
   },
   {
     "urn": "cap:constrained;in=\"media:enc=utf8;text=prose\";language=en;make-decision;out=\"media:decision;enc=utf8;fmt=json;record\"",
-    "version": 9,
-    "title": "Make a Decision (Constrained, English)",
+    "version": 10,
+    "title": "Make a Decision",
     "aliases": [
       "make-decision-en"
     ],
@@ -3088,8 +3088,8 @@
   },
   {
     "urn": "cap:constrained;in=\"media:enc=utf8;text=prose\";language=en;make-multiple-decisions;out=\"media:decision;enc=utf8;fmt=json;record\"",
-    "version": 9,
-    "title": "Make Multiple Decisions (Constrained, English)",
+    "version": 10,
+    "title": "Make Multiple Decisions",
     "aliases": [
       "make-multiple-decisions-en"
     ],
@@ -3330,8 +3330,8 @@
   },
   {
     "urn": "cap:constrained;in=\"media:enc=utf8;text=prose\";language=en;normalize;out=\"media:enc=utf8;fmt=json;record;semantic-judgment\"",
-    "version": 8,
-    "title": "Normalize (Entity Canonicalization) (Constrained, English)",
+    "version": 9,
+    "title": "Normalize Entity",
     "aliases": [
       "normalize-en"
     ],
@@ -3544,7 +3544,7 @@
   },
   {
     "urn": "cap:in=\"media:enc=utf8\";out=\"media:enc=utf8;fmt=csv;list;record\";repair",
-    "version": 6,
+    "version": 7,
     "title": "Repair CSV",
     "aliases": [
       "repair-csv"
@@ -3582,7 +3582,7 @@
   },
   {
     "urn": "cap:in=\"media:enc=utf8\";out=\"media:enc=utf8;fmt=json;?list;?record\";repair",
-    "version": 6,
+    "version": 7,
     "title": "Repair JSON",
     "aliases": [
       "repair-json"
@@ -3620,8 +3620,8 @@
   },
   {
     "urn": "cap:constrained;in=\"media:enc=utf8;text=prose\";language=en;out=\"media:enc=utf8;fmt=json;record;semantic-judgment\";route",
-    "version": 8,
-    "title": "Route (Dispatch Judgment) (Constrained, English)",
+    "version": 9,
+    "title": "Choose Route",
     "aliases": [
       "route-en"
     ],
@@ -3821,8 +3821,8 @@
   },
   {
     "urn": "cap:constrained;in=\"media:enc=utf8;text=prose\";language=en;out=\"media:enc=utf8;fmt=json;record;semantic-judgment\";same",
-    "version": 8,
-    "title": "Same (Semantic Equivalence) (Constrained, English)",
+    "version": 9,
+    "title": "Check Equivalence",
     "aliases": [
       "same-en"
     ],
@@ -4377,7 +4377,7 @@
   },
   {
     "urn": "cap:in=\"media:enc=utf8;!ext;text=pip-requirements|prose\";out=\"media:enc=utf8;ext=txt;text=pip-requirements|prose\";save-as-txt",
-    "version": 7,
+    "version": 8,
     "title": "Save as Text",
     "aliases": [
       "save-as-txt"
@@ -4605,8 +4605,8 @@
   },
   {
     "urn": "cap:constrained;in=\"media:enc=utf8;text=prose\";language=en;out=\"media:enc=utf8;fmt=json;record;semantic-judgment\";score",
-    "version": 8,
-    "title": "Score (Rubric Scoring) (Constrained, English)",
+    "version": 9,
+    "title": "Score Against Rubric",
     "aliases": [
       "score-en"
     ],
@@ -4820,8 +4820,8 @@
   },
   {
     "urn": "cap:constrained;in=\"media:enc=utf8;text=prose\";language=en;out=\"media:enc=utf8;ext=txt;text=prose\";summarize",
-    "version": 8,
-    "title": "Summarize (Purpose-Driven Compression) (Constrained, English)",
+    "version": 9,
+    "title": "Summarize",
     "aliases": [
       "summarize-en"
     ],
@@ -5034,8 +5034,8 @@
   },
   {
     "urn": "cap:constrained;in=\"media:enc=utf8;text=prose\";language=en;out=\"media:enc=utf8;fmt=json;record;semantic-judgment\";verify",
-    "version": 8,
-    "title": "Verify (Requirements Check) (Constrained, English)",
+    "version": 9,
+    "title": "Check Requirements",
     "aliases": [
       "verify-en"
     ],
@@ -5235,7 +5235,7 @@
   },
   {
     "urn": "cap:in=\"media:enc=utf8;fmt=json;list;record;time-series\";out=\"media:enc=utf8;fmt=json;list;record;time-series\";resample-series",
-    "version": 4,
+    "version": 5,
     "title": "Resample Series",
     "aliases": [
       "resample-series"
@@ -5297,7 +5297,7 @@
   },
   {
     "urn": "cap:change-series;in=\"media:enc=utf8;fmt=json;list;record;time-series\";out=\"media:enc=utf8;fmt=json;list;record;time-series\"",
-    "version": 4,
+    "version": 5,
     "title": "Change Series",
     "aliases": [
       "change-series"
@@ -5360,7 +5360,7 @@
   },
   {
     "urn": "cap:in=\"media:enc=utf8;fmt=json;list;record;time-series\";lag-series;out=\"media:enc=utf8;fmt=json;list;record;time-series\"",
-    "version": 4,
+    "version": 5,
     "title": "Lag Series",
     "aliases": [
       "lag-series"
@@ -5408,8 +5408,8 @@
   },
   {
     "urn": "cap:in=\"media:enc=utf8;fmt=json;list;record;time-series\";out=\"media:enc=utf8;fmt=json;list;record;time-series\";rolling-statistic",
-    "version": 5,
-    "title": "Rolling Statistic",
+    "version": 6,
+    "title": "Compute Rolling Statistic",
     "aliases": [
       "rolling-statistic"
     ],
@@ -5482,7 +5482,7 @@
   },
   {
     "urn": "cap:align-series;in=\"media:enc=utf8;fmt=json;list;record;time-series\";out=\"media:aligned-series;enc=utf8;fmt=json;list;record\"",
-    "version": 4,
+    "version": 5,
     "title": "Align Series",
     "aliases": [
       "align-series"
@@ -5517,7 +5517,7 @@
   },
   {
     "urn": "cap:combine-series;in=\"media:enc=utf8;fmt=json;list;record;time-series\";out=\"media:enc=utf8;fmt=json;list;record;time-series\"",
-    "version": 4,
+    "version": 5,
     "title": "Combine Series",
     "aliases": [
       "combine-series"
@@ -5579,7 +5579,7 @@
   },
   {
     "urn": "cap:filter-series;in=\"media:enc=utf8;fmt=json;list;record;time-series\";out=\"media:enc=utf8;fmt=json;list;record;time-series\"",
-    "version": 4,
+    "version": 5,
     "title": "Filter Series",
     "aliases": [
       "filter-series"
@@ -5649,7 +5649,7 @@
   },
   {
     "urn": "cap:in=\"media:enc=utf8;fmt=json;list;record;time-series\";out=\"media:enc=utf8;fmt=json;record;series-summary\";summarize-series",
-    "version": 4,
+    "version": 5,
     "title": "Summarize Series",
     "aliases": [
       "summarize-series"
@@ -5697,7 +5697,7 @@
   },
   {
     "urn": "cap:describe-series;in=\"media:enc=utf8;fmt=json;list;record;time-series\";out=\"media:enc=utf8;fmt=json;record;series-description\"",
-    "version": 4,
+    "version": 5,
     "title": "Describe Series",
     "aliases": [
       "describe-series"
@@ -5732,7 +5732,7 @@
   },
   {
     "urn": "cap:in=\"media:enc=utf8;fmt=json;list;record;time-series\";out=\"media:enc=utf8;fmt=json;record;regression\";regress-series",
-    "version": 4,
+    "version": 5,
     "title": "Regress Series",
     "aliases": [
       "regress-series"
@@ -5789,7 +5789,7 @@
   },
   {
     "urn": "cap:correlate-series;in=\"media:enc=utf8;fmt=json;list;record;time-series\";out=\"media:correlation;enc=utf8;fmt=json;record\"",
-    "version": 4,
+    "version": 5,
     "title": "Correlate Series",
     "aliases": [
       "correlate-series"
@@ -5886,7 +5886,7 @@
   },
   {
     "urn": "cap:in=\"media:enc=utf8;fmt=json;forecast-outcomes;list;record\";out=\"media:enc=utf8;fmt=json;forecast-score;record\";score-forecasts",
-    "version": 4,
+    "version": 5,
     "title": "Score Forecasts",
     "aliases": [
       "score-forecasts"
@@ -5921,8 +5921,8 @@
   },
   {
     "urn": "cap:in=\"media:enc=utf8;fmt=json;list;record;time-series\";out=\"media:enc=utf8;fmt=json;forecast-trial;record\";try-forecasting-ways",
-    "version": 4,
-    "title": "Try Forecasting Ways",
+    "version": 5,
+    "title": "Compare Forecasting Methods",
     "aliases": [
       "try-forecasting-ways"
     ],

@@ -8,9 +8,9 @@
   },
   {
     "urn": "media:aligned-series;enc=utf8;fmt=json;list;record",
-    "version": 3,
+    "version": 4,
     "media_type": "application/json",
-    "title": "Aligned Series (JSON, UTF-8, Record, List)",
+    "title": "Aligned Series",
     "profile_uri": "https://capdag.com/schema/aligned-series",
     "schema": {
       "$schema": "http://json-schema.org/draft-07/schema#",
@@ -59,9 +59,9 @@
   },
   {
     "urn": "media:batch-size;inference;limit;numeric;operator;task",
-    "version": 2,
+    "version": 3,
     "media_type": "text/plain",
-    "title": "Batch size for processing (Inference, Limit, Operator, Task, Numeric)",
+    "title": "Batch Size",
     "profile_uri": "https://capdag.com/schema/inference-batch-size",
     "description": "Batch size for processing",
     "dims": [
@@ -133,9 +133,9 @@
   },
   {
     "urn": "media:change-how;enc=utf8",
-    "version": 3,
+    "version": 4,
     "media_type": "text/plain",
-    "title": "Change How (UTF-8)",
+    "title": "Change Measure",
     "profile_uri": "https://capdag.com/schema/change-how",
     "description": "How a change is measured: percent, log or difference.",
     "documentation": "## Purpose\nSets how each value is compared with the one so many observations before it.\n\n## When to use\nGive it as an option of the step that names it.\n\n## Notes\n`percent` gives 5 for a 5% rise; `log` the natural log of the ratio; `difference` the value less the earlier one.",
@@ -155,9 +155,9 @@
   },
   {
     "urn": "media:change-over;integer;numeric",
-    "version": 3,
+    "version": 4,
     "media_type": "text/plain",
-    "title": "Change Over (Numeric, Integer)",
+    "title": "Lookback (observations)",
     "profile_uri": "https://capdag.com/schema/change-over",
     "description": "How many observations back a change is measured from.",
     "documentation": "## Purpose\nSets the distance of a change: 1 compares each value with the one before, 12 on monthly data compares with a year before.\n\n## When to use\nGive it as an option of the step that names it.\n\n## Notes\nA positive whole number. The first so many observations have nothing to compare with and are left out.",
@@ -178,9 +178,9 @@
   },
   {
     "urn": "media:change-pct;numeric",
-    "version": 2,
+    "version": 3,
     "media_type": "text/plain",
-    "title": "Change Percent (Numeric)",
+    "title": "Forecast Change (%)",
     "profile_uri": "https://capdag.com/schema/change-pct",
     "description": "The change a forecast statement asks about, in percent of the value when it is said.",
     "documentation": "## Purpose\nSets the size of the move a trial asks about: 5 asks whether a series ends 5% above where it stood.\n\n## When to use\nGive it as an option of the step that names it.\n\n## Notes\nA finite number; negative for falls.",
@@ -197,9 +197,9 @@
   },
   {
     "urn": "media:combine-operation;enc=utf8",
-    "version": 3,
+    "version": 4,
     "media_type": "text/plain",
-    "title": "Combine Operation (UTF-8)",
+    "title": "Combine Operation",
     "profile_uri": "https://capdag.com/schema/combine-operation",
     "description": "How two series are combined at each shared instant: add, subtract, multiply or divide.",
     "documentation": "## Purpose\nSets the arithmetic between the left and right series.\n\n## When to use\nGive it as an option of the step that names it.\n\n## Notes\nInstants either series lacks are left out; a division by zero leaves that instant out and is counted.",
@@ -220,9 +220,9 @@
   },
   {
     "urn": "media:comparison;enc=utf8",
-    "version": 3,
+    "version": 4,
     "media_type": "text/plain",
-    "title": "Comparison (UTF-8)",
+    "title": "Threshold Comparison",
     "profile_uri": "https://capdag.com/schema/comparison",
     "description": "How a value is compared with a threshold: above, below, at_least or at_most.",
     "documentation": "## Purpose\nSets the comparison a filter keeps values by, or a forecast statement asks.\n\n## When to use\nGive it as an option of the step that names it.\n\n## Notes\n`above` and `below` are strict; `at_least` and `at_most` include the threshold.",
@@ -243,9 +243,9 @@
   },
   {
     "urn": "media:confidence-threshold;numeric",
-    "version": 3,
+    "version": 4,
     "media_type": "text/plain",
-    "title": "Confidence Threshold (Numeric)",
+    "title": "Confidence Threshold",
     "profile_uri": "https://capdag.com/schema/confidence_threshold",
     "description": "Confidence Threshold numeric value",
     "documentation": "## Purpose\nA probability cutoff below which a machine's output is considered unreliable and should be suppressed, flagged, or sent to a fallback path. Typically used in classification or decision machines.\n\n## When to use\nSet a confidence threshold when downstream processes require a minimum certainty level. Results with scores below the threshold can be routed for human review or discarded. A common starting point is 0.7–0.9 for high-precision tasks.\n\n## Notes\nValid range: 0.0–1.0. A threshold of 0.0 accepts all results; 1.0 requires perfect certainty and will suppress most output. Pair with [Decision](https://capdag.com/browse/media:decision;enc=utf8;fmt=json;record) or classification output types that carry probability scores.",
@@ -262,9 +262,9 @@
   },
   {
     "urn": "media:correlation;enc=utf8;fmt=json;record",
-    "version": 3,
+    "version": 4,
     "media_type": "application/json",
-    "title": "Correlation (JSON, UTF-8, Record)",
+    "title": "Correlation",
     "profile_uri": "https://capdag.com/schema/correlation",
     "schema": {
       "$schema": "http://json-schema.org/draft-07/schema#",
@@ -302,9 +302,9 @@
   },
   {
     "urn": "media:criterion;enc=utf8",
-    "version": 3,
+    "version": 4,
     "media_type": "text/plain",
-    "title": "Criterion (UTF-8)",
+    "title": "Judgment Criterion",
     "profile_uri": "https://capdag.com/schema/criterion",
     "description": "Free-text intent that frames a semantic judgment or ordering",
     "documentation": "## Purpose\nThe free-text context/intent argument of the semantic-primitive family (`--context` on `same`, and the `--by`/`--for` arguments of the primitives that follow): a short natural-language statement of what the judgment should mean, e.g. \"company names on invoices\" or \"most likely to reply positively\".\n\n## When to use\nBind to the context/criterion flag of semantic caps. Keep it one sentence — it configures the transform; it is never a conversation.",
@@ -317,9 +317,9 @@
   },
   {
     "urn": "media:decision;enc=utf8;fmt=json;record",
-    "version": 3,
+    "version": 4,
     "media_type": "application/json",
-    "title": "Decision (JSON, UTF-8, Record)",
+    "title": "Decision",
     "profile_uri": "https://capdag.com/schema/decision",
     "schema": {
       "$schema": "http://json-schema.org/draft-07/schema#",
@@ -375,9 +375,9 @@
   },
   {
     "urn": "media:enc=utf8",
-    "version": 3,
+    "version": 4,
     "media_type": "text/plain",
-    "title": "UTF-8",
+    "title": "Text",
     "description": "Any UTF-8 string (media:enc=utf8): prose, code, markup or a textual serialization alike",
     "dims": [
       {
@@ -388,9 +388,9 @@
   },
   {
     "urn": "media:enc=utf8;entity-type",
-    "version": 3,
+    "version": 4,
     "media_type": "text/plain",
-    "title": "Entity Type (UTF-8)",
+    "title": "Entity Type",
     "profile_uri": "https://capdag.com/schema/entity-type",
     "description": "The kind of real-world entity a value is normalized as (company, person, date, address, unit, phone, ...)",
     "documentation": "## Purpose\nNames the entity kind for `normalize`: what canonical form the value should take (dates → RFC 3339, phones → E.164, companies → registered name, ...).\n\n## When to use\nBind to `--type` on normalization caps. Free-text by design — the canonical forms for the common kinds are defined in the cap's documentation, and unfamiliar kinds are judged by the model with the confidence reflecting that.",
@@ -609,9 +609,9 @@
   },
   {
     "urn": "media:enc=utf8;ext=txt;text=pip-requirements",
-    "version": 1,
+    "version": 2,
     "media_type": "text/plain",
-    "title": "UTF-8, Plain Text, Pip Requirements",
+    "title": "Pip Requirements File",
     "description": "A .txt file listing Python packages to install, one requirement per line, as pip reads it.",
     "documentation": "## Purpose\n\nA `.txt` whose bytes are requirement lines: each line a package name with\noptional extras, version specifiers and an environment marker, an option such\nas `-r other.txt`, a comment or a blank line, and at least one line bounding a\nversion (`requests==2.31.0`, `flask>=3.0,<4`). Its content pattern proves it,\nand a `.txt` it proves is pip requirements alone: the presumption that a `.txt`\nis prose falls, since no text is both.\n\nA file of bare package names with no version bound is not told apart from a\nlist of words, so it reads as prose.\n\n## When to use\n\n- As what a `.txt` of requirements is, where a cap takes or gives a file.\n- Pip requirements content that is no file is\n  `media:enc=utf8;text=pip-requirements`.",
     "dims": [
@@ -637,9 +637,9 @@
   },
   {
     "urn": "media:enc=utf8;ext=txt;text=prose",
-    "version": 7,
+    "version": 8,
     "media_type": "text/plain",
-    "title": "UTF-8, Plain Text, Prose",
+    "title": "Prose Text File",
     "description": "A .txt file of prose: text written to be read, such as a note, an article, a model's answer or what OCR read off a page.",
     "documentation": "## Purpose\n\nA `.txt` file is prose unless its bytes prove another `.txt` kind: the\nextension presumes prose, and what the bytes prove outweighs that presumption\n(a pip requirements file, `media:enc=utf8;ext=txt;text=pip-requirements`, is\nthat kind alone). This definition declares no content rules, so it is the one\n`.txt` kind that stands on the extension alone.\n\n## When to use\n\n- As what a `.txt` of prose is, where a cap takes or gives a file: a model's\n  answer, what OCR read off an image, a page of a document, saved as `.txt`.\n- Prose content that is no file is `media:enc=utf8;text=prose`, which every cap\n  that reads text as language takes. Where prose came from (digitized text, an\n  image description) is content only: it is not in the bytes, so saved as a\n  `.txt` it reads back as this type.\n\n## Notes\n\n- The `file-type = \"txt\"` narrowing binds this URN to the `.txt` extension and\n  `text/plain` MIME type at the registry level.\n- The payload is UTF-8 text. No structure, no schema, no metadata side-channel.\n  Token counts, finish reasons, and the like belong on the streaming-record type\n  `media:enc=utf8;fmt=ndjson;llm-text-stream`.",
     "dims": [
@@ -778,9 +778,9 @@
   },
   {
     "urn": "media:enc=utf8;filtered-out;fmt=json;list;record",
-    "version": 3,
+    "version": 4,
     "media_type": "application/json",
-    "title": "Filtered-Out Observations (JSON, UTF-8, Record, List)",
+    "title": "Filtered-Out Observations",
     "profile_uri": "https://capdag.com/schema/filtered-out",
     "schema": {
       "$schema": "http://json-schema.org/draft-07/schema#",
@@ -866,9 +866,9 @@
   },
   {
     "urn": "media:enc=utf8;fmt=json;forecast-outcomes;list;record",
-    "version": 3,
+    "version": 4,
     "media_type": "application/json",
-    "title": "Forecast Outcomes (JSON, UTF-8, Record, List)",
+    "title": "Forecast Outcomes",
     "profile_uri": "https://capdag.com/schema/forecast-outcomes",
     "schema": {
       "$schema": "http://json-schema.org/draft-07/schema#",
@@ -915,9 +915,9 @@
   },
   {
     "urn": "media:enc=utf8;fmt=json;forecast-score;record",
-    "version": 3,
+    "version": 4,
     "media_type": "application/json",
-    "title": "Forecast Score (JSON, UTF-8, Record)",
+    "title": "Forecast Score",
     "profile_uri": "https://capdag.com/schema/forecast-score",
     "schema": {
       "$schema": "http://json-schema.org/draft-07/schema#",
@@ -991,9 +991,9 @@
   },
   {
     "urn": "media:enc=utf8;fmt=json;forecast-trial;record",
-    "version": 3,
+    "version": 4,
     "media_type": "application/json",
-    "title": "Forecast Trial (JSON, UTF-8, Record)",
+    "title": "Forecast Trial",
     "profile_uri": "https://capdag.com/schema/forecast-trial",
     "description": "How ways of forecasting a change in a series, chosen on history, did on history they were not chosen on.",
     "documentation": "## Purpose\nCarries a hindcast: the statement asked at each moment, the ways of forecasting tried, the test stretches with the way chosen on what came before each and how it scored there, the totals over every test stretch against saying 50% every time, and the calibration of the ways as chosen.\n\n## When to use\nUse before trusting a rule with a forecast: a rule that only looked good on the history it was chosen on shows here.\n\n## Notes\nScores are in basis points of the Brier score (lower is better; 2500 is saying 50% every time). The first stretch is only learned from, never scored.",
@@ -1014,9 +1014,9 @@
   },
   {
     "urn": "media:enc=utf8;fmt=json;json-schema;record",
-    "version": 3,
+    "version": 4,
     "media_type": "application/json",
-    "title": "JSON, UTF-8, JSON Schema, Record",
+    "title": "JSON Schema",
     "dims": [
       {
         "dim": "data-format",
@@ -1082,9 +1082,9 @@
   },
   {
     "urn": "media:enc=utf8;fmt=json;list;record;regression-residuals;time-series",
-    "version": 3,
+    "version": 4,
     "media_type": "application/json",
-    "title": "Regression Residuals (JSON, UTF-8, Record, List)",
+    "title": "Regression Residuals",
     "profile_uri": "https://capdag.com/schema/regression-residuals",
     "schema": {
       "$schema": "http://json-schema.org/draft-07/schema#",
@@ -1130,9 +1130,9 @@
   },
   {
     "urn": "media:enc=utf8;fmt=json;list;record;regressor-series",
-    "version": 3,
+    "version": 4,
     "media_type": "application/json",
-    "title": "Regressor Series (JSON, UTF-8, Record, List)",
+    "title": "Regressor Series",
     "profile_uri": "https://capdag.com/schema/regressor-series",
     "schema": {
       "$schema": "http://json-schema.org/draft-07/schema#",
@@ -1178,9 +1178,9 @@
   },
   {
     "urn": "media:enc=utf8;fmt=json;list;record;right-series",
-    "version": 3,
+    "version": 4,
     "media_type": "application/json",
-    "title": "Right-Hand Series (JSON, UTF-8, Record, List)",
+    "title": "Right-Hand Series",
     "profile_uri": "https://capdag.com/schema/right-series",
     "schema": {
       "$schema": "http://json-schema.org/draft-07/schema#",
@@ -1226,9 +1226,9 @@
   },
   {
     "urn": "media:enc=utf8;fmt=json;list;record;time-series",
-    "version": 3,
+    "version": 4,
     "media_type": "application/json",
-    "title": "Time Series (JSON, UTF-8, Record, List)",
+    "title": "Time Series",
     "profile_uri": "https://capdag.com/schema/time-series",
     "schema": {
       "$schema": "http://json-schema.org/draft-07/schema#",
@@ -1294,9 +1294,9 @@
   },
   {
     "urn": "media:enc=utf8;fmt=json;record;record-program",
-    "version": 3,
+    "version": 4,
     "media_type": "application/json",
-    "title": "Record Program (JSON, UTF-8, Record)",
+    "title": "Record Program",
     "profile_uri": "https://capdag.com/schema/record-program",
     "schema": {
       "$schema": "http://json-schema.org/draft-07/schema#",
@@ -1337,9 +1337,9 @@
   },
   {
     "urn": "media:enc=utf8;fmt=json;record;regression",
-    "version": 3,
+    "version": 4,
     "media_type": "application/json",
-    "title": "Regression (JSON, UTF-8, Record)",
+    "title": "Regression",
     "profile_uri": "https://capdag.com/schema/regression",
     "schema": {
       "$schema": "http://json-schema.org/draft-07/schema#",
@@ -1392,9 +1392,9 @@
   },
   {
     "urn": "media:enc=utf8;fmt=json;record;semantic-judgment",
-    "version": 3,
+    "version": 4,
     "media_type": "application/json",
-    "title": "Semantic Judgment (JSON, UTF-8, Record)",
+    "title": "Semantic Judgment",
     "profile_uri": "https://capdag.com/schema/semantic-judgment",
     "description": "JSON record carrying a semantic judgment with confidence and rationale",
     "documentation": "## Purpose\nThe shared output envelope of the semantic-primitive cap family (see docs/semantic-primitives.md, law P2). Every judgment-producing cap emits this shape: the cap-specific `result` payload fields (e.g. `same` for the equivalence cap), a `confidence` between 0.0 and 1.0, and a one-sentence `reason` naming the decisive evidence.\n\n## When to use\nConsume this media type downstream of judgment caps (`same`, and the primitives that follow it) to route, filter, or threshold on machine judgments without parsing free-form model text — the shape is guaranteed by token-level constrained generation.\n\n## Notes\n- A judgment without a confidence and a rationale is an oracle, not a tool; both fields are always present.",
@@ -1415,9 +1415,9 @@
   },
   {
     "urn": "media:enc=utf8;fmt=json;record;series-description",
-    "version": 3,
+    "version": 4,
     "media_type": "application/json",
-    "title": "Series Description (JSON, UTF-8, Record)",
+    "title": "Series Description",
     "profile_uri": "https://capdag.com/schema/series-description",
     "schema": {
       "$schema": "http://json-schema.org/draft-07/schema#",
@@ -1488,9 +1488,9 @@
   },
   {
     "urn": "media:enc=utf8;fmt=json;record;series-summary",
-    "version": 3,
+    "version": 4,
     "media_type": "application/json",
-    "title": "Series Summary (JSON, UTF-8, Record)",
+    "title": "Series Summary",
     "profile_uri": "https://capdag.com/schema/series-summary",
     "schema": {
       "$schema": "http://json-schema.org/draft-07/schema#",
@@ -1528,9 +1528,9 @@
   },
   {
     "urn": "media:enc=utf8;fmt=json;record;target-set",
-    "version": 3,
+    "version": 4,
     "media_type": "application/json",
-    "title": "Target Set (JSON, UTF-8, Record)",
+    "title": "Target Set",
     "profile_uri": "https://capdag.com/schema/target-set",
     "description": "JSON object mapping route-target names to their contract descriptions",
     "documentation": "## Purpose\nThe dispatch table of the `route` cap: each key is a target name, each value is that target's contract — a one-sentence description of what it handles. The judgment is constrained to the key set; the descriptions are what the model routes BY.\n\n## When to use\nBind to `--targets` on routing caps. 2–64 entries; empty names or descriptions are hard errors (a target without a contract cannot be routed to honestly).",
@@ -1694,9 +1694,9 @@
   },
   {
     "urn": "media:enc=utf8;gguf;llm;model-spec;tokenizer-embedded-gguf",
-    "version": 3,
+    "version": 4,
     "media_type": "text/plain",
-    "title": "Model Spec (UTF-8, GGUF (llama.cpp), LLM, Embedded in GGUF)",
+    "title": "LLM · GGUF · embedded tokenizer",
     "profile_uri": "https://capdag.com/schema/model_spec",
     "description": "Model specification (scheme:identifier string identifying a machine-learning model).",
     "documentation": "## Purpose\nA model spec is a compact string that uniquely identifies a machine learning model\nand tells the system where to find it. The format is `<scheme>:<identifier>` with\nan optional query string for filtering (e.g. `hf:org/model-name?include=*Q8_0*`).\nThe scheme determines which backend or repository resolves the spec.\n\n## Tag axes\nThe base anchor `model-spec` may be specialised along seven orthogonal axes:\n\n  - **`repo-format`** (`safetensors` / `pytorch-bin`) — the candle-backed\n    on-disk file shape. Only set on candle leaves; the `gguf` and `mlx`\n    backends carry no separate repo-format tag because the backend value\n    fully identifies the on-disk shape (a `.gguf` file IS gguf-backed by\n    definition).\n  - **`backend`** (`gguf` / `mlx` / `candle`) — which inference engine\n    will load the model. Backend-agnostic specs simply omit the tag.\n  - **`model-task`** (`llm` / `vision` / `embeddings` / `image-embeddings` /\n    `transcription` / `ocr`) — what the model does. Mutually exclusive: one tag\n    per spec.\n  - **`family`** (~30 values: `mistral`, `llama`, `qwen`, `phi`, `gemma`,\n    `falcon`, `olmo`, `smollm3`, `glm`, `chatglm`, `bert`, `clip`, `siglip`,\n    `blip`, `whisper`, `moondream`, `voxtral`, …) — the architectural lineage.\n    Mutually exclusive.\n  - **`chat-template`** (`chat-template-jinja` / `chat-template-short` /\n    `chat-template-absent`) — how the model carries its prompt-formatting\n    recipe (Jinja body, registered short-name, or none at all).\n  - **`tokenizer-shape`** (`tokenizer-unified` / `tokenizer-bpe-pair` /\n    `tokenizer-sentencepiece` / `tokenizer-embedded-gguf`) — which on-disk\n    tokenizer files the loader will read.\n  - **`quantisation`** (~30 values: `q4-k-m`, `q8-0`, `iq4-nl`, `mlx-4bit`,\n    `f16`, `bf16`, `native`, …) — bit-width and scheme of the model's weights.\n\n`modelcartridge`'s spec refiner promotes a bare `media:enc=utf8;model-spec`\nto its narrowest applicable form by running the detection algorithm in\n`docs/model-family-support.md` §6.9 against the on-disk repo (or the HF\nAPI for remote specs). Caps that need to gate dispatch on a particular\naxis (e.g. an OCR cap that requires `chat-template-jinja` AND `glm`)\nnarrow the corresponding `[[anchor.dim]]` in their TOML.\n\n## Notes\nThe validation regex requires the scheme separator colon to be present and forbids\nembedded whitespace in the identifier. Strings of up to 512 characters are allowed\nto accommodate long query strings.",
@@ -1726,9 +1726,9 @@
   },
   {
     "urn": "media:enc=utf8;instruction",
-    "version": 3,
+    "version": 4,
     "media_type": "text/plain",
-    "title": "Instruction (UTF-8)",
+    "title": "Instruction",
     "profile_uri": "https://capdag.com/schema/instruction",
     "description": "A plain-language description of a transformation to perform",
     "documentation": "## Purpose\nThe natural-language input of the `edit` primitive: describe a transformation of structured data the way you would to a chatbot (\"keep only active users, lowercase their emails, sort by name\"). The instruction is translated into a schema-constrained deterministic program — the model routes on the instruction and the data's STRUCTURE, never on the data itself.\n\n## When to use\nBind to `--instruction` on instruction-driven transform caps. One imperative description; it configures the transform, it is not a conversation.",
@@ -1741,9 +1741,9 @@
   },
   {
     "urn": "media:enc=utf8;label-set",
-    "version": 3,
+    "version": 4,
     "media_type": "text/plain",
-    "title": "Label Set (UTF-8)",
+    "title": "Label Set",
     "profile_uri": "https://capdag.com/schema/label-set",
     "description": "Comma- or newline-separated closed set of classification labels",
     "documentation": "## Purpose\nThe allowed labels of a closed-set classification (`classify`). The judgment is token-level constrained to this exact set — a label outside it is impossible by construction.\n\n## When to use\nBind to `--labels` on classification caps. 2–64 labels, comma- or newline-separated, no duplicates; violations are hard errors naming the rule.",
@@ -1760,9 +1760,9 @@
   },
   {
     "urn": "media:enc=utf8;language-code",
-    "version": 3,
+    "version": 4,
     "media_type": "text/plain",
-    "title": "Language Code (UTF-8)",
+    "title": "Language Code",
     "profile_uri": "https://capdag.com/schema/language_code",
     "description": "Language code (ISO 639) naming the language of some content",
     "documentation": "## Purpose\nNames a language by its ISO 639 code: the two-letter ISO 639-1 code where the language has one (`en`, `fr`, `zh`), the three-letter ISO 639-3 code otherwise (`haw`, `yue`). Machines use it to say which language content is in, or which language to produce.\n\n## When to use\nUse this type for any argument or value that names a language: the language a transcription is in, the language an answer is written in. A cap that supports only some languages says which in its own documentation and refuses the others when it runs.\n\n## Notes\nLowercase letters only, no region or script subtags (`en`, never `en-US`).",
@@ -1795,9 +1795,9 @@
   },
   {
     "urn": "media:enc=utf8;locale",
-    "version": 3,
+    "version": 4,
     "media_type": "text/plain",
-    "title": "Locale (UTF-8)",
+    "title": "Locale",
     "profile_uri": "https://capdag.com/schema/locale",
     "description": "BCP 47 locale tag (e.g. it-IT) that frames locale-dependent interpretation",
     "documentation": "## Purpose\nDisambiguates locale-dependent values during normalization — `03/04/2026` is March 4 in en-US and April 3 in it-IT.\n\n## When to use\nBind to `--locale` on caps whose interpretation depends on regional conventions. Omit when the value is unambiguous.",
@@ -1814,9 +1814,9 @@
   },
   {
     "urn": "media:enc=utf8;question",
-    "version": 3,
+    "version": 4,
     "media_type": "text/plain",
-    "title": "Question Text (UTF-8)",
+    "title": "Question",
     "profile_uri": "https://capdag.com/schema/question_list",
     "description": "Text file with one question per line.",
     "documentation": "## Purpose\nA single natural-language question to be answered, evaluated, or routed by a machine. Suitable for Q&A, classification, and decision machines that process one question at a time.\n\n## When to use\nUse `media:enc=utf8;question` for single-question inputs. When processing multiple questions in bulk, use the companion `media:enc=utf8;list;question` type, which carries one question per line.\n\n## Notes\nLength is constrained to 5–4096 characters. See [Question List](https://capdag.com/browse/media:enc=utf8;list;question) for batch inputs and [Decision](https://capdag.com/browse/media:decision;enc=utf8;fmt=json;record) for the corresponding output type.",
@@ -1829,9 +1829,9 @@
   },
   {
     "urn": "media:enc=utf8;resample-aggregate",
-    "version": 3,
+    "version": 4,
     "media_type": "text/plain",
-    "title": "Resample Aggregate (UTF-8)",
+    "title": "Resample Aggregation",
     "profile_uri": "https://capdag.com/schema/resample-aggregate",
     "description": "How a period's observations become its one value: last, mean or sum.",
     "documentation": "## Purpose\nSets how the observations in one resampled period are combined.\n\n## When to use\nGive it as an option of the step that names it.\n\n## Notes\n`last` suits prices and levels, `sum` flows such as volumes, `mean` rates averaged over the period.",
@@ -1851,9 +1851,9 @@
   },
   {
     "urn": "media:enc=utf8;resample-every",
-    "version": 3,
+    "version": 4,
     "media_type": "text/plain",
-    "title": "Resample Every (UTF-8)",
+    "title": "Resample Period",
     "profile_uri": "https://capdag.com/schema/resample-every",
     "description": "How often a resampled series has a value: daily, weekly, monthly, quarterly or annual.",
     "documentation": "## Purpose\nSets the calendar period a series is resampled to: each period that has observations gets one value, stamped at the period's last observation.\n\n## When to use\nGive it as an option of the step that names it.\n\n## Notes\nPeriods are calendar periods in UTC: weeks end on Sunday, quarters end in March, June, September and December.",
@@ -1875,9 +1875,9 @@
   },
   {
     "urn": "media:enc=utf8;rolling-statistic-kind",
-    "version": 4,
+    "version": 5,
     "media_type": "text/plain",
-    "title": "Rolling Statistic Kind (UTF-8)",
+    "title": "Rolling Statistic Kind",
     "profile_uri": "https://capdag.com/schema/rolling-statistic-kind",
     "description": "Which rolling statistic: mean, sd, zscore or vol.",
     "documentation": "## Purpose\nSets what a rolling step computes over each window.\n\n## When to use\nGive it as an option of the step that names it.\n\n## Notes\n`zscore` is the last value of the window less the window's mean, over its standard deviation. `vol` is the window's standard deviation scaled to a year by the periods-per-year given with it.",
@@ -1898,9 +1898,9 @@
   },
   {
     "urn": "media:enc=utf8;rubric",
-    "version": 3,
+    "version": 4,
     "media_type": "text/plain",
-    "title": "Rubric (UTF-8)",
+    "title": "Rubric",
     "profile_uri": "https://capdag.com/schema/rubric",
     "description": "Rubric or requirements text a judgment is made against",
     "documentation": "## Purpose\nThe criteria text of criterion-referenced judgments: the rubric `score` scores against, and the requirements `verify` checks an artifact against.\n\n## When to use\nBind to `--rubric` (score) / `--against` (verify). Judgments are made strictly against this text, not against general quality — write the criteria you actually want enforced.",
@@ -1913,9 +1913,9 @@
   },
   {
     "urn": "media:enc=utf8;scale",
-    "version": 3,
+    "version": 4,
     "media_type": "text/plain",
-    "title": "Scale (UTF-8)",
+    "title": "Score Scale",
     "profile_uri": "https://capdag.com/schema/scale",
     "description": "Integer scoring scale of the form min..max (e.g. 0..10)",
     "documentation": "## Purpose\nThe integer range a `score` judgment is constrained to. `min..max` with min < max; the emitted score cannot leave the range (token-level constraint).\n\n## When to use\nBind to `--scale` on scoring caps. Malformed scales are hard errors naming the grammar.",
@@ -1932,9 +1932,9 @@
   },
   {
     "urn": "media:enc=utf8;second-item",
-    "version": 3,
+    "version": 4,
     "media_type": "text/plain",
-    "title": "Second Item (UTF-8)",
+    "title": "Compared Item",
     "profile_uri": "https://capdag.com/schema/second-item",
     "description": "The second of two items a comparison cap judges",
     "documentation": "## Purpose\nCarries the second operand of a two-item comparison cap (e.g. `same`). The first operand arrives as the cap's primary input; this media type disambiguates the second.\n\n## When to use\nBind to the second positional argument (or `--right` flag) of comparison caps.",
@@ -1947,9 +1947,9 @@
   },
   {
     "urn": "media:enc=utf8;statement-window",
-    "version": 3,
+    "version": 4,
     "media_type": "text/plain",
-    "title": "Statement Window (UTF-8)",
+    "title": "When a Forecast Is Judged",
     "profile_uri": "https://capdag.com/schema/statement-window",
     "description": "When a forecast statement must hold: at_deadline or any_time.",
     "documentation": "## Purpose\nSets whether a statement is judged on the last value by its deadline or holds once it is ever seen to hold before then.\n\n## When to use\nGive it as an option of the step that names it.\n\n## Notes\n`any_time` statements come true more often than `at_deadline` ones of the same size.",
@@ -1968,9 +1968,9 @@
   },
   {
     "urn": "media:enc=utf8;summary-kind",
-    "version": 3,
+    "version": 4,
     "media_type": "text/plain",
-    "title": "Summary Kind (UTF-8)",
+    "title": "Summary Kind",
     "profile_uri": "https://capdag.com/schema/summary-kind",
     "description": "Which summary of a series: last, first, mean, stdev, min, max or count.",
     "documentation": "## Purpose\nSets which single number a series is summed up as.\n\n## When to use\nGive it as an option of the step that names it.\n\n## Notes\n`stdev` is the sample standard deviation and needs two values.",
@@ -2030,9 +2030,9 @@
   },
   {
     "urn": "media:every-days;integer;numeric",
-    "version": 3,
+    "version": 4,
     "media_type": "text/plain",
-    "title": "Every Days (Numeric, Integer)",
+    "title": "Trial Step (days)",
     "profile_uri": "https://capdag.com/schema/every-days",
     "description": "How many days between one moment of a trial and the next.",
     "documentation": "## Purpose\nSets how often through history the statement is asked.\n\n## When to use\nGive it as an option of the step that names it.\n\n## Notes\nA whole number of days, at least 1.",
@@ -2053,9 +2053,9 @@
   },
   {
     "urn": "media:horizon-days;integer;numeric",
-    "version": 3,
+    "version": 4,
     "media_type": "text/plain",
-    "title": "Horizon Days (Numeric, Integer)",
+    "title": "Horizon (days)",
     "profile_uri": "https://capdag.com/schema/horizon-days",
     "description": "How many days ahead each forecast looks.",
     "documentation": "## Purpose\nSets how far ahead each statement of a trial is judged.\n\n## When to use\nGive it as an option of the step that names it.\n\n## Notes\nA whole number of days, at least 1.",
@@ -2076,9 +2076,9 @@
   },
   {
     "urn": "media:inference;limit;max-context-length;model;numeric;operator",
-    "version": 2,
+    "version": 3,
     "media_type": "text/plain",
-    "title": "Maximum context length (Inference, Limit, Operator, Model, Numeric)",
+    "title": "Max Context Length",
     "profile_uri": "https://capdag.com/schema/inference-max-context-length",
     "description": "Maximum context length",
     "dims": [
@@ -2120,9 +2120,9 @@
   },
   {
     "urn": "media:inference;limit;max-tokens;numeric;task;user",
-    "version": 2,
+    "version": 3,
     "media_type": "text/plain",
-    "title": "Maximum tokens to generate (Inference, Limit, User, Task, Numeric)",
+    "title": "Max Tokens",
     "profile_uri": "https://capdag.com/schema/inference-max-tokens",
     "description": "Maximum tokens to generate",
     "dims": [
@@ -2165,9 +2165,9 @@
   },
   {
     "urn": "media:inference;min-p;numeric;sampling;task;user",
-    "version": 2,
+    "version": 3,
     "media_type": "text/plain",
-    "title": "Minimum probability sampling parameter (Inference, Sampling, User, Task, Numeric)",
+    "title": "Min-p",
     "profile_uri": "https://capdag.com/schema/inference-min-p",
     "description": "Minimum probability sampling parameter",
     "dims": [
@@ -2210,9 +2210,9 @@
   },
   {
     "urn": "media:inference;model;numeric;operator;policy;rope-frequency-base",
-    "version": 2,
+    "version": 3,
     "media_type": "text/plain",
-    "title": "RoPE frequency base (Inference, Policy, Operator, Model, Numeric)",
+    "title": "RoPE Frequency Base",
     "profile_uri": "https://capdag.com/schema/inference-rope-freq-base",
     "description": "RoPE frequency base",
     "dims": [
@@ -2254,9 +2254,9 @@
   },
   {
     "urn": "media:inference;model;numeric;operator;policy;rope-frequency-scale",
-    "version": 2,
+    "version": 3,
     "media_type": "text/plain",
-    "title": "RoPE frequency scale parameter (Inference, Policy, Operator, Model, Numeric)",
+    "title": "RoPE Frequency Scale",
     "profile_uri": "https://capdag.com/schema/inference-rope-freq-scale",
     "description": "RoPE frequency scale parameter",
     "dims": [
@@ -2298,9 +2298,9 @@
   },
   {
     "urn": "media:inference;numeric;repeat-penalty;sampling;task;user",
-    "version": 2,
+    "version": 3,
     "media_type": "text/plain",
-    "title": "Repetition penalty for token sampling (Inference, Sampling, User, Task, Numeric)",
+    "title": "Default Repetition Penalty",
     "profile_uri": "https://capdag.com/schema/inference-repeat-penalty",
     "description": "Repetition penalty for token sampling",
     "dims": [
@@ -2343,9 +2343,9 @@
   },
   {
     "urn": "media:inference;numeric;sampling;sampling-seed;task;user",
-    "version": 2,
+    "version": 3,
     "media_type": "text/plain",
-    "title": "Random seed for reproducible sampling (Inference, Sampling, User, Task, Numeric)",
+    "title": "Default Random Seed",
     "profile_uri": "https://capdag.com/schema/inference-dist-seed",
     "description": "Random seed for reproducible sampling",
     "dims": [
@@ -2384,9 +2384,9 @@
   },
   {
     "urn": "media:inference;numeric;sampling;task;temperature;user",
-    "version": 2,
+    "version": 3,
     "media_type": "text/plain",
-    "title": "Sampling temperature (Inference, Sampling, User, Task, Numeric)",
+    "title": "Temperature",
     "profile_uri": "https://capdag.com/schema/inference-temperature",
     "description": "Sampling temperature",
     "dims": [
@@ -2429,9 +2429,9 @@
   },
   {
     "urn": "media:inference;numeric;sampling;task;top-k;user",
-    "version": 2,
+    "version": 3,
     "media_type": "text/plain",
-    "title": "Top-k sampling parameter (Inference, Sampling, User, Task, Numeric)",
+    "title": "Top-k",
     "profile_uri": "https://capdag.com/schema/inference-top-k",
     "description": "Top-k sampling parameter",
     "dims": [
@@ -2474,9 +2474,9 @@
   },
   {
     "urn": "media:inference;numeric;sampling;task;top-p;user",
-    "version": 2,
+    "version": 3,
     "media_type": "text/plain",
-    "title": "Top-p (nucleus) sampling parameter (Inference, Sampling, User, Task, Numeric)",
+    "title": "Top-p",
     "profile_uri": "https://capdag.com/schema/inference-top-p",
     "description": "Top-p (nucleus) sampling parameter",
     "dims": [
@@ -2519,12 +2519,12 @@
   },
   {
     "urn": "media:integer;keep-every;numeric",
-    "version": 4,
+    "version": 5,
     "media_type": "text/plain",
-    "title": "Keep Every (Numeric, Integer)",
+    "title": "Item Stride (N)",
     "profile_uri": "https://capdag.com/schema/keep_every",
     "description": "Stride for sequence decimation: keep one item out of every N",
-    "documentation": "## Purpose\nStride parameter for the [Decimate Sequence](https://capdag.com/browse/cap:decimate-sequence;effect=none) cap. The decimator keeps items at positions `0, N, 2N, …` of the input sequence and drops the rest.\n\n## When to use\nUse to subsample a long sequence — every Nth frame from a video disbinder, every Nth record from a CSV, every Nth file from a folder. With `N = 1` (or no value), the sequence passes through unchanged.\n\n## Notes\nMust be a positive integer. Negative, zero, or non-integer values fail loudly rather than being silently treated as 1, so a misspelled flag does not silently disable decimation.",
+    "documentation": "## Purpose\nStride parameter for the [Keep Every Nth Item](https://capdag.com/browse/cap:decimate-sequence;effect=none) cap. The decimator keeps items at positions `0, N, 2N, …` of the input sequence and drops the rest.\n\n## When to use\nUse to subsample a long sequence — every Nth frame from a video disbinder, every Nth record from a CSV, every Nth file from a folder. With `N = 1` (or no value), the sequence passes through unchanged.\n\n## Notes\nMust be a positive integer. Negative, zero, or non-integer values fail loudly rather than being silently treated as 1, so a misspelled flag does not silently disable decimation.",
     "dims": [
       {
         "dim": "numeric",
@@ -2542,9 +2542,9 @@
   },
   {
     "urn": "media:integer;lag-by;numeric",
-    "version": 3,
+    "version": 4,
     "media_type": "text/plain",
-    "title": "Lag By (Numeric, Integer)",
+    "title": "Lag (observations)",
     "profile_uri": "https://capdag.com/schema/lag-by",
     "description": "How many observations a series is moved later by.",
     "documentation": "## Purpose\nSets how far a lagged series is shifted: each instant takes the value of the observation so many before it.\n\n## When to use\nGive it as an option of the step that names it.\n\n## Notes\nA positive whole number. The first so many instants have no earlier value and are left out.",
@@ -2586,9 +2586,9 @@
   },
   {
     "urn": "media:integer;max-content-length;numeric",
-    "version": 3,
+    "version": 4,
     "media_type": "text/plain",
-    "title": "Max Content Length (Numeric, Integer)",
+    "title": "Max Content Length",
     "profile_uri": "https://capdag.com/schema/max_content_length",
     "description": "Max Content Length numeric value",
     "documentation": "## Purpose\nLimits the number of characters or tokens of document content passed to a machine. Used to prevent oversized inputs from exceeding downstream capacity.\n\n## When to use\nApply this parameter on ingestion or preprocessing machines that must truncate or split content before forwarding it. It complements [Max Context Length](https://capdag.com/browse/media:inference;limit;max-context-length;model;numeric;operator), which governs the model's total window.\n\n## Notes\nValid range: 256–131072. Content exceeding this limit should be chunked using [Chunk Size](https://capdag.com/browse/media:chunk-size;integer;numeric) rather than silently truncated.",
@@ -2626,9 +2626,9 @@
   },
   {
     "urn": "media:integer;numeric;rolling-window",
-    "version": 3,
+    "version": 4,
     "media_type": "text/plain",
-    "title": "Rolling Window (Numeric, Integer)",
+    "title": "Rolling Window",
     "profile_uri": "https://capdag.com/schema/rolling-window",
     "description": "How many observations a rolling statistic is taken over.",
     "documentation": "## Purpose\nSets the window of a rolling statistic: each value is the statistic of that many observations ending there.\n\n## When to use\nGive it as an option of the step that names it.\n\n## Notes\nA whole number of at least 2. The first window less one observations have no full window and are left out.",
@@ -2649,9 +2649,9 @@
   },
   {
     "urn": "media:integer;numeric;stretches",
-    "version": 3,
+    "version": 4,
     "media_type": "text/plain",
-    "title": "Stretches (Numeric, Integer)",
+    "title": "Trial Segment Count",
     "profile_uri": "https://capdag.com/schema/stretches",
     "description": "Into how many test stretches a trial cuts its moments.",
     "documentation": "## Purpose\nSets how many times a way is chosen on what came before and scored on what came next.\n\n## When to use\nGive it as an option of the step that names it.\n\n## Notes\nA whole number, at least 2: the first stretch is only learned from.",
@@ -2672,9 +2672,9 @@
   },
   {
     "urn": "media:integer;numeric;word-budget",
-    "version": 3,
+    "version": 4,
     "media_type": "text/plain",
-    "title": "Word Budget (Numeric, Integer)",
+    "title": "Word Budget",
     "profile_uri": "https://capdag.com/schema/word-budget",
     "description": "Maximum length of a produced text, in words",
     "documentation": "## Purpose\nAn upper bound on the length of generated prose (e.g. a summary), expressed in words because that is how humans budget reading.\n\n## When to use\nBind to `--budget` on compression caps. Positive integer; 0 or non-numeric values are hard errors.",
@@ -2742,9 +2742,9 @@
   },
   {
     "urn": "media:numeric;periods-per-year",
-    "version": 2,
+    "version": 3,
     "media_type": "text/plain",
-    "title": "Periods Per Year (Numeric)",
+    "title": "Periods per Year",
     "profile_uri": "https://capdag.com/schema/periods-per-year",
     "description": "How many observations a year holds: 252 for trading days, 365 for every day, 52 weekly, 12 monthly, 4 quarterly.",
     "documentation": "## Purpose\nSets how measures for a year (volatility, Sharpe and Sortino ratios, tracking error) are scaled from per-observation figures.\n\n## When to use\nGive it as an option of the step that names it.\n\n## Notes\nPositive. It is the series' own frequency, not the calendar: crypto trades every day, 365; equities about 252.",
@@ -2761,9 +2761,9 @@
   },
   {
     "urn": "media:numeric;threshold",
-    "version": 2,
+    "version": 3,
     "media_type": "text/plain",
-    "title": "Threshold (Numeric)",
+    "title": "Filter Threshold",
     "profile_uri": "https://capdag.com/schema/threshold",
     "description": "The number a comparison is made against.",
     "documentation": "## Purpose\nSets the value a filter compares each observation with.\n\n## When to use\nGive it as an option of the step that names it.\n\n## Notes\nAny finite number.",
@@ -2780,7 +2780,7 @@
   },
   {
     "urn": "media:record",
-    "version": 2,
+    "version": 3,
     "media_type": "application/octet-stream",
     "title": "Record",
     "description": "Any value with key-value record structure",
