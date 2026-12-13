@@ -2088,7 +2088,7 @@ impl Op<()> for EditOp {
             &inference_params,
         )
         .await
-        .map_err(|e| OpError::ExecutionFailed(format!("Program generation failed: {}", e)))?;
+        .map_err(|e| peer_failed("generating the transform program", e))?;
 
         // The program IS the audit artifact: log it in full before running.
         output.log("info", capdag::AttributionClass::Internal, &format!("[edit] generated program: {}", program_json.trim()));
@@ -2249,6 +2249,37 @@ fn guard_schema_complexity(schema: &serde_json::Value) -> Result<()> {
     Ok(())
 }
 
+/// A failure of work that asked another cap, as the handler fails with it.
+/// A failure that cap declared — a model that could not be downloaded, a
+/// GPU out of memory, a cartridge no machine has — is the handler's failure
+/// as the cap gave it: its code, class, message and argument, with `what`
+/// the handler was doing and the chain down to it said under `-v`. Any other
+/// is the handler's own, said with what it was doing.
+pub(crate) fn peer_failed(what: &str, error: anyhow::Error) -> OpError {
+    let chain = format!("{what}: {error:#}");
+    for cause in error.chain() {
+        let declared = match cause.downcast_ref::<capdag::StreamError>() {
+            Some(capdag::StreamError::RemoteError { code, class, message, arg_urn }) => {
+                Some((code.clone(), *class, message.clone(), arg_urn.clone()))
+            }
+            _ => cause.downcast_ref::<capdag::RuntimeError>().and_then(|runtime| {
+                runtime.failure_code().map(|code| {
+                    (
+                        code.to_string(),
+                        runtime.attribution_class(),
+                        runtime.failure_reason(),
+                        runtime.failure_arg_urn().map(str::to_string),
+                    )
+                })
+            }),
+        };
+        if let Some((code, class, reason, arg_urn)) = declared {
+            return OpError::WrappedClassified { chain, code, class, reason, arg_urn };
+        }
+    }
+    OpError::ExecutionFailed(chain)
+}
+
 pub(crate) async fn invoke_constrained_peer(
     peer: &dyn capdag::PeerInvoker,
     output: &OutputStream,
@@ -2294,7 +2325,7 @@ pub(crate) async fn invoke_constrained_peer(
 
     let call = peer
         .call(CAP_LLM_INFERENCE_CONSTRAINED)
-        .map_err(|e| anyhow::anyhow!("peer call failed to start: {}", e))?;
+        .map_err(|e| anyhow::Error::new(e).context("the inference cap could not be asked"))?;
     let arg = call.arg("media:enc=utf8;fmt=json;llm-generation-request;record");
     arg.start(false, None)
         .map_err(|e| anyhow::anyhow!("peer arg start failed: {}", e))?;
@@ -2308,7 +2339,7 @@ pub(crate) async fn invoke_constrained_peer(
     let mut response = call
         .finish()
         .await
-        .map_err(|e| anyhow::anyhow!("peer call failed: {}", e))?;
+        .map_err(|e| anyhow::Error::new(e).context("asking the inference cap"))?;
 
     let mut generated = String::new();
     // How the generation ended, from its `complete` message. Required: a
@@ -2344,7 +2375,7 @@ pub(crate) async fn invoke_constrained_peer(
             // main output, and nothing here reads the others.
             capdag::PeerResponseItem::Output { .. } => {}
             capdag::PeerResponseItem::Data(Err(e), _) => {
-                anyhow::bail!("peer response stream error: {}", e);
+                return Err(anyhow::Error::new(e).context("the inference cap's answer"));
             }
             capdag::PeerResponseItem::Data(Ok(value), _) => {
                 let chunk = match value {
@@ -2659,6 +2690,50 @@ mod tests {
         }
     }
     use super::*;
+
+    // TEST24014: work that asked another cap fails as that cap did when the
+    // cap declared its failure: its code, class and message, through any
+    // context the handler added, and the whole chain kept for -v. A failure
+    // nobody declared is the handler's own, said with what it was doing.
+    #[test]
+    fn test24014_a_peers_declared_failure_is_the_handlers() {
+        let peer = capdag::StreamError::RemoteError {
+            code: "GPU_OUT_OF_MEMORY".to_string(),
+            class: capdag::AttributionClass::Resource,
+            message: "GPU out of memory during prefill".to_string(),
+            arg_urn: None,
+        };
+        let error = anyhow::Error::new(peer).context("the inference cap's answer");
+        match peer_failed("summarize", error) {
+            OpError::WrappedClassified { chain, code, class, reason, arg_urn } => {
+                assert_eq!(code, "GPU_OUT_OF_MEMORY");
+                assert_eq!(class, capdag::AttributionClass::Resource);
+                assert_eq!(reason, "GPU out of memory during prefill");
+                assert_eq!(arg_urn, None);
+                assert_eq!(
+                    chain,
+                    "summarize: the inference cap's answer: Remote error [GPU_OUT_OF_MEMORY]: GPU out of memory during prefill"
+                );
+            }
+            other => panic!("expected the peer's failure, got {other:?}"),
+        }
+        let held = capdag::RuntimeError::classified(
+            "NO_HANDLER",
+            capdag::AttributionClass::Environment,
+            "no cartridge provides cap:constrained",
+        );
+        match peer_failed("classify", anyhow::Error::new(held).context("asking the inference cap")) {
+            OpError::WrappedClassified { code, reason, .. } => {
+                assert_eq!(code, "NO_HANDLER");
+                assert_eq!(reason, "no cartridge provides cap:constrained");
+            }
+            other => panic!("expected the refusal the call ended with, got {other:?}"),
+        }
+        match peer_failed("score", anyhow::anyhow!("the judgment has no 'score'")) {
+            OpError::ExecutionFailed(message) => assert_eq!(message, "score: the judgment has no 'score'"),
+            other => panic!("expected the handler's own failure, got {other:?}"),
+        }
+    }
 
     /// The schema-complexity backstop (formerly the `max-guidance-*` settings): a
     /// normal schema passes; a schema deeper than the depth limit, or wider than the
