@@ -41,20 +41,6 @@ pub(crate) fn input_arg_error(
     }
 }
 
-/// What a handler's step failed with, as the error its request ends with. An
-/// error a peer answered with — a model that could not be loaded, a cartridge
-/// that is not installed — is forwarded as it came: its code, class, message,
-/// argument and hint, so the person reads the peer's refusal and the command
-/// it names. Any other failure is this step's own, said with what it was
-/// doing.
-pub(crate) fn step_failure(doing: &str, error: anyhow::Error) -> OpError {
-    match error.downcast::<capdag::RuntimeError>() {
-        Ok(forwarded) if forwarded.failure_code().is_some() => OpError::from(forwarded),
-        Ok(own) => OpError::ExecutionFailed(format!("{doing}: {own}")),
-        Err(own) => OpError::ExecutionFailed(format!("{doing}: {own}")),
-    }
-}
-
 // =============================================================================
 // MANIFEST
 // =============================================================================
@@ -2103,7 +2089,7 @@ impl Op<()> for EditOp {
             &inference_params,
         )
         .await
-        .map_err(|e| step_failure("Program generation failed", e))?;
+        .map_err(|e| peer_failed("generating the transform program", e))?;
 
         // The program IS the audit artifact: log it in full before running.
         output.log("info", capdag::AttributionClass::Internal, &format!("[edit] generated program: {}", program_json.trim()));
@@ -2264,6 +2250,39 @@ fn guard_schema_complexity(schema: &serde_json::Value) -> Result<()> {
     Ok(())
 }
 
+/// A failure of work that asked another cap, as the handler fails with it.
+/// A failure that cap declared — a model that could not be downloaded, a
+/// GPU out of memory, a cartridge no machine has — is the handler's failure
+/// as the cap gave it: its code, class, message, argument and hint (the
+/// command that brings what is missing), with `what` the handler was doing
+/// and the chain down to it said under `-v`. Any other is the handler's own,
+/// said with what it was doing.
+pub(crate) fn peer_failed(what: &str, error: anyhow::Error) -> OpError {
+    let chain = format!("{what}: {error:#}");
+    for cause in error.chain() {
+        let declared = match cause.downcast_ref::<capdag::StreamError>() {
+            Some(capdag::StreamError::RemoteError { code, class, message, arg_urn, hint }) => {
+                Some((code.clone(), *class, message.clone(), arg_urn.clone(), hint.clone()))
+            }
+            _ => cause.downcast_ref::<capdag::RuntimeError>().and_then(|runtime| {
+                runtime.failure_code().map(|code| {
+                    (
+                        code.to_string(),
+                        runtime.attribution_class(),
+                        runtime.failure_reason(),
+                        runtime.failure_arg_urn().map(str::to_string),
+                        runtime.failure_hint().map(str::to_string),
+                    )
+                })
+            }),
+        };
+        if let Some((code, class, reason, arg_urn, hint)) = declared {
+            return OpError::WrappedClassified { chain, code, class, reason, arg_urn, hint };
+        }
+    }
+    OpError::ExecutionFailed(chain)
+}
+
 pub(crate) async fn invoke_constrained_peer(
     peer: &dyn capdag::PeerInvoker,
     output: &OutputStream,
@@ -2309,7 +2328,7 @@ pub(crate) async fn invoke_constrained_peer(
 
     let call = peer
         .call(CAP_LLM_INFERENCE_CONSTRAINED)
-        .map_err(|e| anyhow::anyhow!("peer call failed to start: {}", e))?;
+        .map_err(|e| anyhow::Error::new(e).context("the inference cap could not be asked"))?;
     let arg = call.arg("media:enc=utf8;fmt=json;llm-generation-request;record");
     arg.start(false, None)
         .map_err(|e| anyhow::anyhow!("peer arg start failed: {}", e))?;
@@ -2323,7 +2342,7 @@ pub(crate) async fn invoke_constrained_peer(
     let mut response = call
         .finish()
         .await
-        .map_err(|e| anyhow::anyhow!("peer call failed: {}", e))?;
+        .map_err(|e| anyhow::Error::new(e).context("asking the inference cap"))?;
 
     let mut generated = String::new();
     // How the generation ended, from its `complete` message. Required: a
@@ -2359,9 +2378,9 @@ pub(crate) async fn invoke_constrained_peer(
             // main output, and nothing here reads the others.
             capdag::PeerResponseItem::Output { .. } => {}
             // The peer's ERR, kept whole: the step that needed its answer
-            // fails with it as it came (see `step_failure`).
+            // fails with it as it came (see `peer_failed`).
             capdag::PeerResponseItem::Data(Err(e), _) => {
-                return Err(capdag::RuntimeError::Stream(e).into());
+                return Err(anyhow::Error::new(e).context("the inference cap's answer"));
             }
             capdag::PeerResponseItem::Data(Ok(value), _) => {
                 let chunk = match value {
@@ -2676,6 +2695,52 @@ mod tests {
         }
     }
     use super::*;
+
+    // TEST24014: work that asked another cap fails as that cap did when the
+    // cap declared its failure: its code, class and message, through any
+    // context the handler added, and the whole chain kept for -v. A failure
+    // nobody declared is the handler's own, said with what it was doing.
+    #[test]
+    fn test24014_a_peers_declared_failure_is_the_handlers() {
+        let peer = capdag::StreamError::RemoteError {
+            code: "GPU_OUT_OF_MEMORY".to_string(),
+            class: capdag::AttributionClass::Resource,
+            message: "GPU out of memory during prefill".to_string(),
+            arg_urn: None,
+            hint: None,
+        };
+        let error = anyhow::Error::new(peer).context("the inference cap's answer");
+        match peer_failed("summarize", error) {
+            OpError::WrappedClassified { chain, code, class, reason, arg_urn, hint } => {
+                assert_eq!(code, "GPU_OUT_OF_MEMORY");
+                assert_eq!(hint, None, "the peer named no next step");
+                assert_eq!(class, capdag::AttributionClass::Resource);
+                assert_eq!(reason, "GPU out of memory during prefill");
+                assert_eq!(arg_urn, None);
+                assert_eq!(
+                    chain,
+                    "summarize: the inference cap's answer: Remote error [GPU_OUT_OF_MEMORY]: GPU out of memory during prefill"
+                );
+            }
+            other => panic!("expected the peer's failure, got {other:?}"),
+        }
+        let held = capdag::RuntimeError::classified(
+            "NO_HANDLER",
+            capdag::AttributionClass::Environment,
+            "no cartridge provides cap:constrained",
+        );
+        match peer_failed("classify", anyhow::Error::new(held).context("asking the inference cap")) {
+            OpError::WrappedClassified { code, reason, .. } => {
+                assert_eq!(code, "NO_HANDLER");
+                assert_eq!(reason, "no cartridge provides cap:constrained");
+            }
+            other => panic!("expected the refusal the call ended with, got {other:?}"),
+        }
+        match peer_failed("score", anyhow::anyhow!("the judgment has no 'score'")) {
+            OpError::ExecutionFailed(message) => assert_eq!(message, "score: the judgment has no 'score'"),
+            other => panic!("expected the handler's own failure, got {other:?}"),
+        }
+    }
 
     /// The schema-complexity backstop (formerly the `max-guidance-*` settings): a
     /// normal schema passes; a schema deeper than the depth limit, or wider than the
@@ -3269,9 +3334,9 @@ mod peer_failure_tests {
 
     // TEST2391: a step that failed because its peer answered with an ERR ends
     // its request with that ERR as it came — the inference cartridge's
-    // refusal, its code, class, message and hint — not with "Failed to
-    // execute …" around it; a failure of the step's own is said with what it
-    // was doing.
+    // refusal, its code, class, message and hint — through the context the
+    // step added on the way; a refusal the call itself ended with keeps its
+    // hint the same way.
     #[test]
     fn test2391_a_peers_err_is_the_steps_failure() {
         let refused = capdag::StreamError::RemoteError {
@@ -3282,20 +3347,16 @@ mod peer_failure_tests {
             arg_urn: None,
             hint: Some("capdag cartridge install ggufcartridge".to_string()),
         };
-        let failure = step_failure(
-            "Failed to execute summarize",
-            anyhow::Error::from(capdag::RuntimeError::Stream(refused)),
-        );
-        assert_eq!(failure.failure_code(), Some("CARTRIDGE_INSTALL_FAILED"));
-        assert_eq!(failure.attribution_class(), capdag::AttributionClass::Environment);
-        assert_eq!(
-            failure.failure_reason(),
-            "ggufcartridge provides the inference cap and is not installed, and installing it failed"
-        );
-        assert_eq!(failure.failure_hint(), Some("capdag cartridge install ggufcartridge"));
-
-        let own = step_failure("Failed to execute summarize", anyhow::anyhow!("the judgment had no summary"));
-        assert_eq!(own.failure_code(), None);
-        assert_eq!(own.to_string(), "Op execution failed: Failed to execute summarize: the judgment had no summary");
+        let answered = anyhow::Error::new(refused.clone()).context("the inference cap's answer");
+        let call_ended = anyhow::Error::new(capdag::RuntimeError::Stream(refused)).context("asking the inference cap");
+        for failure in [peer_failed("summarize", answered), peer_failed("summarize", call_ended)] {
+            assert_eq!(failure.failure_code(), Some("CARTRIDGE_INSTALL_FAILED"));
+            assert_eq!(failure.attribution_class(), capdag::AttributionClass::Environment);
+            assert_eq!(
+                failure.failure_reason(),
+                "ggufcartridge provides the inference cap and is not installed, and installing it failed"
+            );
+            assert_eq!(failure.failure_hint(), Some("capdag cartridge install ggufcartridge"));
+        }
     }
 }
