@@ -2617,14 +2617,14 @@ mod tests {
                 .find(|def| capdag::MediaUrn::from_string(&def.urn).is_ok_and(|u| u.is_equivalent(&wanted)))
                 .unwrap_or_else(|| panic!("the embedded media definitions hold '{urn}'"))
         };
-        assert_eq!(capdag::FABRIC_MANIFEST_VERSION, 22, "the versions below are the ones manifest 22 publishes");
+        assert_eq!(capdag::FABRIC_MANIFEST_VERSION, 23, "the versions below are the ones manifest 23 publishes");
         for (urn, version) in [
             ("media:enc=utf8;text=prose", 3),
             ("media:enc=utf8;text=pip-requirements", 3),
             ("media:enc=utf8;ext=txt;text=prose", 8),
             ("media:enc=utf8;ext=txt;text=pip-requirements", 2),
         ] {
-            assert_eq!(held(urn).version, version, "{urn} is held at the version manifest 22 pins");
+            assert_eq!(held(urn).version, version, "{urn} is held at the version manifest 23 pins");
         }
         let pip = held("media:enc=utf8;ext=txt;text=pip-requirements");
         assert!(pip.validation.as_ref().is_some_and(|rules| rules.pattern.is_some()), "pip requirements is proven by a pattern");
