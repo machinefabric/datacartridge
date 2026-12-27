@@ -2243,7 +2243,8 @@ pub(crate) struct InferenceParams {
     pub min_p: f32,
     pub seed: u32,
     pub repeat_penalty: f32,
-    pub max_context_length: u32,
+    /// `None` where the caller gave no limit: the context then fits the content.
+    pub max_context_length: Option<u32>,
     pub batch_size: u32,
     pub rope_freq_base: f32,
     pub rope_freq_scale: f32,
@@ -2384,7 +2385,7 @@ pub(crate) async fn invoke_constrained_peer(
         min_p: Some(params.min_p),
         seed: Some(params.seed),
         repeat_penalty: Some(params.repeat_penalty),
-        max_context_length: Some(params.max_context_length),
+        max_context_length: params.max_context_length,
         batch_size: Some(params.batch_size),
         rope_freq_base: Some(params.rope_freq_base),
         rope_freq_scale: Some(params.rope_freq_scale),
@@ -2741,7 +2742,7 @@ mod tests {
     }
 
     // TEST8485: save-as-txt's embedded cap carries the prose and pip
-    // requirements definitions, at the versions fabric manifest 22 publishes
+    // requirements definitions, at the versions fabric manifest 24 publishes
     // them at: pip requirements with its content pattern, prose with no rules.
     #[test]
     fn test8485_save_as_txt_is_held_with_the_prose_and_pip_requirements_definitions() {
@@ -2753,14 +2754,14 @@ mod tests {
                 .find(|def| capdag::MediaUrn::from_string(&def.urn).is_ok_and(|u| u.is_equivalent(&wanted)))
                 .unwrap_or_else(|| panic!("the embedded media definitions hold '{urn}'"))
         };
-        assert_eq!(capdag::FABRIC_MANIFEST_VERSION, 23, "the versions below are the ones manifest 23 publishes");
+        assert_eq!(capdag::FABRIC_MANIFEST_VERSION, 24, "the versions below are the ones manifest 24 publishes");
         for (urn, version) in [
             ("media:enc=utf8;text=prose", 3),
             ("media:enc=utf8;text=pip-requirements", 3),
             ("media:enc=utf8;ext=txt;text=prose", 8),
             ("media:enc=utf8;ext=txt;text=pip-requirements", 2),
         ] {
-            assert_eq!(held(urn).version, version, "{urn} is held at the version manifest 23 pins");
+            assert_eq!(held(urn).version, version, "{urn} is held at the version manifest 24 pins");
         }
         let pip = held("media:enc=utf8;ext=txt;text=pip-requirements");
         assert!(pip.validation.as_ref().is_some_and(|rules| rules.pattern.is_some()), "pip requirements is proven by a pattern");
