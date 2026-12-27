@@ -1,13 +1,13 @@
 [
   {
     "urn": "cap:ask;constrained;in=\"media:enc=utf8;text=prose\";language=en;out=\"media:enc=utf8;fmt=json;record;semantic-judgment\"",
-    "version": 9,
+    "version": 10,
     "title": "Answer a Question",
     "aliases": [
       "ask-en"
     ],
     "cap_description": "Answer a question over content with verbatim supporting quotes — fabricated evidence is a hard error",
-    "documentation": "## Purpose\n\n`cat report.txt | ask --question \"what caused the outage?\"`: answers strictly from the content, with 1-5 VERBATIM quotes as evidence. The engine VERIFIES every quote actually occurs in the content (whitespace-normalized) — an answer resting on invented evidence is a hard error, never forwarded. When the content does not answer the question, the answer says so with empty quotes and confidence 0.0 — honest absence.\n\n`searchx` finds WHERE; `ask` answers WHAT. Part of the semantic-primitive cap family (docs/semantic-primitives.md).\n\n## Inputs\n\n- The content to answer from (stdin or first positional argument).\n- `--question`: the question (required).\n\n## Outputs\n\nA semantic-judgment record: `{\"answer\": <string>, \"quotes\": [<verbatim excerpts>], \"confidence\": <0.0-1.0>, \"reason\": \"<how the quotes support the answer>\"}`.\n\n## Notes\n\n- Judgments are deterministic (law P4).",
+    "documentation": "## Purpose\n\n`cat report.txt | ask --question \"what caused the outage?\"`: answers strictly from the content, with 1-5 VERBATIM quotes as evidence. The engine VERIFIES every quote actually occurs in the content (whitespace-normalized) — an answer resting on invented evidence is a hard error, never forwarded. When the content does not answer the question, the answer says so with empty quotes and confidence 0.0 — honest absence.\n\n`searchx` finds WHERE; `ask` answers WHAT. Part of the semantic-primitive cap family (docs/semantic-primitives.md).\n\n## Inputs\n\n- The content to answer from (stdin or first positional argument).\n- `--question`: the question (required).\n\n## Outputs\n\nA semantic-judgment record: `{\"answer\": <string>, \"quotes\": [<verbatim excerpts>], \"confidence\": <0.0-1.0>, \"reason\": \"<how the quotes support the answer>\"}`.\n\n## Notes\n\n- The content is read whole, in one go. Content longer than the model can read at once, or than there is memory for, is refused, saying how much of it fits; it is never cut.\n- Judgments are deterministic (law P4).",
     "dims": [
       {
         "dim": "constrained",
@@ -143,8 +143,7 @@
             "cli_flag": "--max-context-length"
           }
         ],
-        "arg_description": "Maximum context length",
-        "default_value": 8192
+        "arg_description": "Maximum context length. Leave unset to fit the content and the answer, up to what the model reads and the memory allows. A value is a limit of your own; content that does not fit is refused, never cut."
       },
       {
         "media_urn": "media:batch-size;inference;limit;operator;task;numeric",
@@ -202,7 +201,7 @@
   },
   {
     "urn": "cap:classify;constrained;in=\"media:enc=utf8;text=prose\";language=en;out=\"media:enc=utf8;fmt=json;record;semantic-judgment\"",
-    "version": 9,
+    "version": 10,
     "title": "Classify",
     "aliases": [
       "classify-en"
@@ -357,8 +356,7 @@
             "cli_flag": "--max-context-length"
           }
         ],
-        "arg_description": "Maximum context length",
-        "default_value": 8192
+        "arg_description": "Maximum context length. Leave unset to fit the content and the answer, up to what the model reads and the memory allows. A value is a limit of your own; content that does not fit is refused, never cut."
       },
       {
         "media_urn": "media:batch-size;inference;limit;operator;task;numeric",
@@ -2200,7 +2198,7 @@
   },
   {
     "urn": "cap:constrained;explain;in=\"media:enc=utf8;text=prose\";language=en;out=\"media:enc=utf8;fmt=json;record;semantic-judgment\"",
-    "version": 9,
+    "version": 10,
     "title": "Explain Root Cause",
     "aliases": [
       "explain-en"
@@ -2342,8 +2340,7 @@
             "cli_flag": "--max-context-length"
           }
         ],
-        "arg_description": "Maximum context length",
-        "default_value": 8192
+        "arg_description": "Maximum context length. Leave unset to fit the content and the answer, up to what the model reads and the memory allows. A value is a limit of your own; content that does not fit is refused, never cut."
       },
       {
         "media_urn": "media:batch-size;inference;limit;operator;task;numeric",
@@ -2401,7 +2398,7 @@
   },
   {
     "urn": "cap:constrained;extract;in=\"media:enc=utf8;text=prose\";language=en;out=\"media:enc=utf8;fmt=json;record;semantic-judgment\"",
-    "version": 9,
+    "version": 10,
     "title": "Extract Fields",
     "aliases": [
       "extract-en"
@@ -2543,8 +2540,7 @@
             "cli_flag": "--max-context-length"
           }
         ],
-        "arg_description": "Maximum context length",
-        "default_value": 8192
+        "arg_description": "Maximum context length. Leave unset to fit the content and the answer, up to what the model reads and the memory allows. A value is a limit of your own; content that does not fit is refused, never cut."
       },
       {
         "media_urn": "media:batch-size;inference;limit;operator;task;numeric",
@@ -2602,7 +2598,7 @@
   },
   {
     "urn": "cap:constrained;generate-json;in=\"media:enc=utf8;text=prose\";language=en;out=\"media:enc=utf8;fmt=json;record\"",
-    "version": 9,
+    "version": 10,
     "title": "Generate JSON",
     "aliases": [
       "generate-json-en",
@@ -2759,8 +2755,7 @@
             "cli_flag": "--max-context-length"
           }
         ],
-        "arg_description": "Maximum context length",
-        "default_value": 8192
+        "arg_description": "Maximum context length. Leave unset to fit the content and the answer, up to what the model reads and the memory allows. A value is a limit of your own; content that does not fit is refused, never cut."
       },
       {
         "media_urn": "media:batch-size;inference;limit;operator;task;numeric",
@@ -2846,7 +2841,7 @@
   },
   {
     "urn": "cap:constrained;in=\"media:enc=utf8;text=prose\";language=en;make-decision;out=\"media:decision;enc=utf8;fmt=json;record\"",
-    "version": 10,
+    "version": 11,
     "title": "Make a Decision",
     "aliases": [
       "make-decision-en"
@@ -3029,8 +3024,7 @@
             "cli_flag": "--max-context-length"
           }
         ],
-        "arg_description": "Maximum context length",
-        "default_value": 8192
+        "arg_description": "Maximum context length. Leave unset to fit the content and the answer, up to what the model reads and the memory allows. A value is a limit of your own; content that does not fit is refused, never cut."
       },
       {
         "media_urn": "media:batch-size;inference;limit;operator;task;numeric",
@@ -3088,7 +3082,7 @@
   },
   {
     "urn": "cap:constrained;in=\"media:enc=utf8;text=prose\";language=en;make-multiple-decisions;out=\"media:decision;enc=utf8;fmt=json;record\"",
-    "version": 10,
+    "version": 11,
     "title": "Make Multiple Decisions",
     "aliases": [
       "make-multiple-decisions-en"
@@ -3271,8 +3265,7 @@
             "cli_flag": "--max-context-length"
           }
         ],
-        "arg_description": "Maximum context length",
-        "default_value": 8192
+        "arg_description": "Maximum context length. Leave unset to fit the content and the answer, up to what the model reads and the memory allows. A value is a limit of your own; content that does not fit is refused, never cut."
       },
       {
         "media_urn": "media:batch-size;inference;limit;operator;task;numeric",
@@ -3330,7 +3323,7 @@
   },
   {
     "urn": "cap:constrained;in=\"media:enc=utf8;text=prose\";language=en;normalize;out=\"media:enc=utf8;fmt=json;record;semantic-judgment\"",
-    "version": 9,
+    "version": 10,
     "title": "Normalize Entity",
     "aliases": [
       "normalize-en"
@@ -3485,8 +3478,7 @@
             "cli_flag": "--max-context-length"
           }
         ],
-        "arg_description": "Maximum context length",
-        "default_value": 8192
+        "arg_description": "Maximum context length. Leave unset to fit the content and the answer, up to what the model reads and the memory allows. A value is a limit of your own; content that does not fit is refused, never cut."
       },
       {
         "media_urn": "media:batch-size;inference;limit;operator;task;numeric",
@@ -3620,7 +3612,7 @@
   },
   {
     "urn": "cap:constrained;in=\"media:enc=utf8;text=prose\";language=en;out=\"media:enc=utf8;fmt=json;record;semantic-judgment\";route",
-    "version": 9,
+    "version": 10,
     "title": "Choose Route",
     "aliases": [
       "route-en"
@@ -3762,8 +3754,7 @@
             "cli_flag": "--max-context-length"
           }
         ],
-        "arg_description": "Maximum context length",
-        "default_value": 8192
+        "arg_description": "Maximum context length. Leave unset to fit the content and the answer, up to what the model reads and the memory allows. A value is a limit of your own; content that does not fit is refused, never cut."
       },
       {
         "media_urn": "media:batch-size;inference;limit;operator;task;numeric",
@@ -3821,7 +3812,7 @@
   },
   {
     "urn": "cap:constrained;in=\"media:enc=utf8;text=prose\";language=en;out=\"media:enc=utf8;fmt=json;record;semantic-judgment\";same",
-    "version": 9,
+    "version": 10,
     "title": "Check Equivalence",
     "aliases": [
       "same-en"
@@ -3976,8 +3967,7 @@
             "cli_flag": "--max-context-length"
           }
         ],
-        "arg_description": "Maximum context length",
-        "default_value": 8192
+        "arg_description": "Maximum context length. Leave unset to fit the content and the answer, up to what the model reads and the memory allows. A value is a limit of your own; content that does not fit is refused, never cut."
       },
       {
         "media_urn": "media:batch-size;inference;limit;operator;task;numeric",
@@ -4605,7 +4595,7 @@
   },
   {
     "urn": "cap:constrained;in=\"media:enc=utf8;text=prose\";language=en;out=\"media:enc=utf8;fmt=json;record;semantic-judgment\";score",
-    "version": 9,
+    "version": 10,
     "title": "Score Against Rubric",
     "aliases": [
       "score-en"
@@ -4761,8 +4751,7 @@
             "cli_flag": "--max-context-length"
           }
         ],
-        "arg_description": "Maximum context length",
-        "default_value": 8192
+        "arg_description": "Maximum context length. Leave unset to fit the content and the answer, up to what the model reads and the memory allows. A value is a limit of your own; content that does not fit is refused, never cut."
       },
       {
         "media_urn": "media:batch-size;inference;limit;operator;task;numeric",
@@ -4820,13 +4809,13 @@
   },
   {
     "urn": "cap:constrained;in=\"media:enc=utf8;text=prose\";language=en;out=\"media:enc=utf8;ext=txt;text=prose\";summarize",
-    "version": 9,
+    "version": 10,
     "title": "Summarize",
     "aliases": [
       "summarize-en"
     ],
     "cap_description": "Compress content while preserving exactly the detail that serves a stated purpose",
-    "documentation": "## Purpose\n\n`cat thread.txt | summarize --for \"decide next action\"`: compression judged by whether the reader can act on it, not by coverage. The purpose is REQUIRED — a summary without a purpose is lossy in unknown ways; making the purpose mandatory is what turns this from a chatbot verb into a tool.\n\nPart of the semantic-primitive cap family (docs/semantic-primitives.md). Unlike the judgment caps, the output is the summary text itself (finalised plain text); the model's confidence and its note on what was deliberately dropped are logged.\n\n## Inputs\n\n- The content to summarize (stdin or first positional argument).\n- `--for`: the purpose the summary serves (required).\n- An optional `--budget`: maximum length in words.\n\n## Outputs\n\nThe summary as plain text.\n\n## Notes\n\n- An empty summary is a hard error carrying the model's reason — never an empty artifact.",
+    "documentation": "## Purpose\n\n`cat thread.txt | summarize --for \"decide next action\"`: compression judged by whether the reader can act on it, not by coverage. The purpose is REQUIRED — a summary without a purpose is lossy in unknown ways; making the purpose mandatory is what turns this from a chatbot verb into a tool.\n\nPart of the semantic-primitive cap family (docs/semantic-primitives.md). Unlike the judgment caps, the output is the summary text itself (finalised plain text); the model's confidence and its note on what was deliberately dropped are logged.\n\n## Inputs\n\n- The content to summarize (stdin or first positional argument).\n- `--for`: the purpose the summary serves (required).\n- An optional `--budget`: maximum length in words.\n\n## Outputs\n\nThe summary as plain text.\n\n## Notes\n\n- The content is read whole, in one go. Content longer than the model can read at once, or than there is memory for, is refused, saying how much of it fits; it is never cut.\n- An empty summary is a hard error carrying the model's reason — never an empty artifact.",
     "dims": [
       {
         "dim": "constrained",
@@ -4975,8 +4964,7 @@
             "cli_flag": "--max-context-length"
           }
         ],
-        "arg_description": "Maximum context length",
-        "default_value": 8192
+        "arg_description": "Maximum context length. Leave unset to fit the content and the answer, up to what the model reads and the memory allows. A value is a limit of your own; content that does not fit is refused, never cut."
       },
       {
         "media_urn": "media:batch-size;inference;limit;operator;task;numeric",
@@ -5034,7 +5022,7 @@
   },
   {
     "urn": "cap:constrained;in=\"media:enc=utf8;text=prose\";language=en;out=\"media:enc=utf8;fmt=json;record;semantic-judgment\";verify",
-    "version": 9,
+    "version": 10,
     "title": "Check Requirements",
     "aliases": [
       "verify-en"
@@ -5176,8 +5164,7 @@
             "cli_flag": "--max-context-length"
           }
         ],
-        "arg_description": "Maximum context length",
-        "default_value": 8192
+        "arg_description": "Maximum context length. Leave unset to fit the content and the answer, up to what the model reads and the memory allows. A value is a limit of your own; content that does not fit is refused, never cut."
       },
       {
         "media_urn": "media:batch-size;inference;limit;operator;task;numeric",

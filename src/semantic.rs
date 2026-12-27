@@ -115,7 +115,6 @@ const DEFAULT_TOP_K: i32 = 40;
 const DEFAULT_TOP_P: f32 = 0.95;
 const DEFAULT_MIN_P: f32 = 0.05;
 const DEFAULT_REPEAT_PENALTY: f32 = 1.1;
-const DEFAULT_MAX_CONTEXT: u32 = 8192;
 const DEFAULT_BATCH_SIZE: u32 = 2048;
 const DEFAULT_ROPE_BASE: f32 = 10000.0;
 const DEFAULT_ROPE_SCALE: f32 = 1.0;
@@ -188,8 +187,9 @@ fn resolve_inference_params(
         seed,
         repeat_penalty: optional_num(streams, REPEAT_PENALTY_URN, "repeat_penalty")?
             .unwrap_or(DEFAULT_REPEAT_PENALTY),
-        max_context_length: optional_num(streams, MAX_CONTEXT_URN, "max_context_length")?
-            .unwrap_or(DEFAULT_MAX_CONTEXT),
+        // It has no default: left out, the model's cartridge fits the context to the content
+        // and the answer.
+        max_context_length: optional_num(streams, MAX_CONTEXT_URN, "max_context_length")?,
         batch_size: optional_num(streams, BATCH_SIZE_URN, "batch_size")?.unwrap_or(DEFAULT_BATCH_SIZE),
         rope_freq_base: optional_num(streams, ROPE_BASE_URN, "rope_freq_base")?
             .unwrap_or(DEFAULT_ROPE_BASE),
@@ -1790,7 +1790,7 @@ mod tests {
         assert_eq!(p.top_p, 0.95_f32);
         assert_eq!(p.min_p, 0.05_f32);
         assert_eq!(p.repeat_penalty, 1.1_f32);
-        assert_eq!(p.max_context_length, 8192);
+        assert_eq!(p.max_context_length, None, "left out, the context fits the content");
         assert_eq!(p.batch_size, 2048);
         assert_eq!(p.rope_freq_base, 10000.0_f32);
         assert_eq!(p.rope_freq_scale, 1.0_f32);
@@ -1806,11 +1806,13 @@ mod tests {
         let streams = vec![
             (MAX_TOKENS_URN.to_string(), b"9001".to_vec(), None),
             (TOP_K_URN.to_string(), b"7".to_vec(), None),
+            (MAX_CONTEXT_URN.to_string(), b"4096".to_vec(), None),
         ];
         let p = resolve_inference_params(&streams, JUDGMENT_TEMPERATURE, JUDGMENT_SEED).unwrap();
         assert_eq!(p.max_tokens, 9001);
         assert_eq!(p.top_k, 7);
-        assert_eq!(p.max_context_length, 8192, "unsupplied params still backstop");
+        assert_eq!(p.max_context_length, Some(4096), "a limit given is a limit kept");
+        assert_eq!(p.batch_size, 2048, "unsupplied params still backstop");
     }
 
     /// A supplied-but-unparseable value fails hard — it exposes bad input rather than
