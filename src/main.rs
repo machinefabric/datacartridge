@@ -592,6 +592,71 @@ impl Op<()> for CollectJsonObjectsOp {
     }
 }
 
+/// What a transcript's records say, as the content of one text file: the `text` of each
+/// record in order, blanks at its ends removed, one with no words left out, joined by a
+/// space and ended with a line break; `None` when no record has any words. A record that
+/// is no JSON object, or has no `text` that is a string, is refused, naming which it is.
+fn transcript_text(records: &[Vec<u8>]) -> Result<Option<String>> {
+    let mut said: Vec<String> = Vec::new();
+    for (index, bytes) in records.iter().enumerate() {
+        let number = index + 1;
+        let record: serde_json::Value = serde_json::from_slice(bytes)
+            .map_err(|e| anyhow::anyhow!("transcript record {number} is not valid JSON: {e}"))?;
+        let text = match record.get("text") {
+            Some(serde_json::Value::String(text)) => text.trim(),
+            Some(_) => anyhow::bail!("transcript record {number}: its 'text' is not a string"),
+            None => anyhow::bail!("transcript record {number} has no 'text'"),
+        };
+        if !text.is_empty() {
+            said.push(text.to_string());
+        }
+    }
+    Ok(if said.is_empty() { None } else { Some(format!("{}\n", said.join(" "))) })
+}
+
+/// Op behind `transcript-to-text`: the whole transcript of a recording as one text file
+/// ([`transcript_text`]). A recording with no speech gives an empty file, and the run's
+/// log says so.
+struct TranscriptToTextOp;
+
+#[async_trait]
+impl Op<()> for TranscriptToTextOp {
+    async fn perform(&self, _dry: &mut DryContext, wet: &mut WetContext) -> OpResult<()> {
+        let req: Arc<Request> = wet
+            .get_required(WET_KEY_REQUEST)
+            .map_err(|e| OpError::ExecutionFailed(e.to_string()))?;
+        let mut input = req
+            .take_input()
+            .map_err(|e| OpError::ExecutionFailed(e.to_string()))?;
+        let output = req.output();
+
+        let mut records: Vec<Vec<u8>> = Vec::new();
+        while let Some(stream_result) = input.recv().await {
+            let stream = stream_result
+                .map_err(|e| OpError::ExecutionFailed(format!("Stream error: {}", e)))?;
+            let items = stream.collect_items().await
+                .map_err(|e| OpError::ExecutionFailed(format!("Collect items error: {}", e)))?;
+            records.extend(items.into_iter().map(|(bytes, _meta)| bytes));
+        }
+
+        let text = transcript_text(&records).map_err(|e| OpError::ExecutionFailed(e.to_string()))?;
+        output.start(false, None)
+            .map_err(|e| OpError::ExecutionFailed(e.to_string()))?;
+        if text.is_none() {
+            output.log("info", capdag::AttributionClass::Input, "The recording has no speech: the text file is empty.");
+        }
+        output
+            .emit_cbor(&ciborium::Value::Text(text.unwrap_or_default()))
+            .await
+            .map_err(|e| OpError::ExecutionFailed(e.to_string()))?;
+        Ok(())
+    }
+
+    fn metadata(&self) -> capdag::OpMetadata {
+        capdag::OpMetadata::builder("TranscriptToTextOp").build()
+    }
+}
+
 /// Indices the decimate gate emits given a sequence length and a
 /// stride. Hoisted out so it can be unit-tested without spinning up
 /// the whole cartridge runtime — the gate is the only behaviour the
@@ -1194,11 +1259,12 @@ fn save_file_extension(step: &DefinedStep) -> String {
 /// The ops a handler answers by its embedded definition's alias, each registered under
 /// that definition's URN. save-as-txt is registered beside them, with the kinds its
 /// embedded definition gives.
-const OPS_BY_ALIAS: [(&str, fn() -> Box<dyn Op<()>>); 4] = [
+const OPS_BY_ALIAS: [(&str, fn() -> Box<dyn Op<()>>); 5] = [
     ("repair-json", || Box::new(RepairJsonOp)),
     ("repair-csv", || Box::new(RepairCsvOp)),
     ("edit-records", || Box::new(EditOp)),
     ("decimate-sequence", || Box::new(DecimateSequenceOp)),
+    ("transcript-to-text", || Box::new(TranscriptToTextOp)),
 ];
 
 /// The runtime serving `manifest`: every step registered under the URN of the embedded
@@ -1238,8 +1304,8 @@ fn runtime_for(manifest: CapManifest, media: &[capdag::StoredMediaDef]) -> Cartr
         });
     }
 
-    // save-as-txt, repair-json, repair-csv, edit-records and decimate-sequence, each
-    // under its embedded definition's URN.
+    // save-as-txt, repair-json, repair-csv, edit-records, decimate-sequence and
+    // transcript-to-text, each under its embedded definition's URN.
     runtime.register_op(&save_as_txt.urn_string(), move || {
         Box::new(SaveAsTxtOp { kinds: save_as_txt_kinds.clone(), in_media: save_as_txt_input.clone() })
     });
@@ -2515,6 +2581,40 @@ mod tests {
         assert_eq!(collected, serde_json::json!([{"a": 1}, {"a": 2}]));
     }
 
+    // TEST24743: a transcript as text is the words of every record in order, trimmed and
+    // joined by one space, with one line break at the end; a record with no words adds
+    // nothing, and a transcript with none says there is no text
+    #[test]
+    fn test24743_a_transcript_as_text_joins_what_every_record_says() {
+        let records = |texts: &[&str]| -> Vec<Vec<u8>> {
+            texts
+                .iter()
+                .enumerate()
+                .map(|(i, text)| serde_json::json!({"segment_index": i, "text": text, "speech": !text.trim().is_empty()}).to_string().into_bytes())
+                .collect()
+        };
+        let text = transcript_text(&records(&[" We wanted our files", "", "  ", "to stay here.\n", "Così è."])).expect("every record has a text");
+        assert_eq!(text.as_deref(), Some("We wanted our files to stay here. Così è.\n"));
+        assert_eq!(transcript_text(&records(&["", " "])).expect("silence is no error"), None);
+        assert_eq!(transcript_text(&[]).expect("no window is no error"), None);
+    }
+
+    // TEST24744: a transcript record with no text, one whose text is no string, and one
+    // that is no JSON are each refused, naming which record it is
+    #[test]
+    fn test24744_a_transcript_record_without_text_is_refused_naming_it() {
+        let good = br#"{"text":"Hello."}"#.to_vec();
+        for (bad, says) in [
+            (br#"{"speech":true}"#.to_vec(), "transcript record 2 has no 'text'"),
+            (br#"{"text":7}"#.to_vec(), "transcript record 2: its 'text' is not a string"),
+            (br#"["Hello."]"#.to_vec(), "transcript record 2 has no 'text'"),
+            (b"Hello.".to_vec(), "transcript record 2 is not valid JSON"),
+        ] {
+            let refused = transcript_text(&[good.clone(), bad]).expect_err("the second record is refused");
+            assert!(refused.to_string().starts_with(says), "{refused}");
+        }
+    }
+
     // TEST7312: collect-records over YAML takes one mapping per item: an item that is a
     // YAML sequence is refused naming it, never pushed as one record.
     #[test]
@@ -3237,7 +3337,7 @@ mod tests {
     }
 
     // TEST8481: every cap of the embedded manifest is served under its own URN — the
-    // five ops found by alias among them — and a step answers whatever URN its embedded
+    // six ops found by alias among them — and a step answers whatever URN its embedded
     // definition has: with a snapshot whose save-as-txt definition has another URN,
     // save-as-txt is served under that URN.
     #[test]
@@ -3259,7 +3359,7 @@ mod tests {
                 "'{urn}' is served under '{pattern}', not its own URN"
             );
         }
-        for alias in ["save-as-txt", "repair-json", "repair-csv", "edit-records", "decimate-sequence"] {
+        for alias in ["save-as-txt", "repair-json", "repair-csv", "edit-records", "decimate-sequence", "transcript-to-text"] {
             let urn = embedded_cap(&manifest, alias).urn_string();
             assert_eq!(served_under(&runtime, &urn), urn, "{alias}");
         }

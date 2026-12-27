@@ -1550,6 +1550,27 @@
     ]
   },
   {
+    "urn": "media:enc=utf8;fmt=json;record;transcript",
+    "version": 3,
+    "media_type": "application/json",
+    "title": "Transcript",
+    "description": "Speech-to-text transcription result",
+    "dims": [
+      {
+        "dim": "record-marker",
+        "value": "record"
+      },
+      {
+        "dim": "data-format",
+        "value": "json"
+      },
+      {
+        "dim": "encoding",
+        "value": "utf8"
+      }
+    ]
+  },
+  {
     "urn": "media:enc=utf8;fmt=ndjson",
     "version": 4,
     "media_type": "application/x-ndjson",

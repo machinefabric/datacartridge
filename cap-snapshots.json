@@ -6033,5 +6033,44 @@
         "streaming": false
       }
     ]
+  },
+  {
+    "urn": "cap:in=\"media:enc=utf8;fmt=json;record;transcript\";out=\"media:enc=utf8;ext=txt;text=prose\";transcript-to-text",
+    "version": 1,
+    "title": "Transcript as Text",
+    "aliases": [
+      "transcript-to-text",
+      "transcript2text"
+    ],
+    "cap_description": "Write what was said in a recording as one text file",
+    "documentation": "## Purpose\n\nJoins the transcript of a recording into one plain text file. A transcription gives one record for each 30 seconds of sound; this cap takes them all and writes their words, in order, as text to read, search or summarize.\n\n## Inputs\n\n- The transcript of one recording: a sequence of transcript records, in the order they were spoken, such as [Transcribe Audio (Candle)](https://capdag.com/browse/cap:candle;in=\"media:audio;ext=wav\";ml-model;out=\"media:enc=utf8;fmt=json;record;transcript\";transcribe) gives.\n\n## Outputs\n\nOne `.txt` file: the `text` of every record, blanks at its ends removed, joined by a space, and a line break at the end.\n\n## Notes\n\n- A record with no words, a silent stretch, adds nothing. A recording with no speech gives an empty file, and the run says so.\n- A record without a `text`, or with one that is not a string, is refused, naming which record it is.\n- Times, language and model are left out. To keep them, save the transcript itself, as JSON.",
+    "args": [
+      {
+        "media_urn": "media:enc=utf8;fmt=json;record;transcript",
+        "name": "input",
+        "required": true,
+        "is_sequence": true,
+        "streaming": false,
+        "sources": [
+          {
+            "stdin": "media:enc=utf8;fmt=json;record;transcript"
+          },
+          {
+            "position": 0
+          }
+        ],
+        "arg_description": "The transcript records of one recording, in order"
+      }
+    ],
+    "outputs": [
+      {
+        "media_urn": "media:enc=utf8;ext=txt;text=prose",
+        "name": "output",
+        "output_description": "What was said, as one text file",
+        "optional": false,
+        "is_sequence": false,
+        "streaming": false
+      }
+    ]
   }
 ]
