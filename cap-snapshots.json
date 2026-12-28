@@ -46,7 +46,7 @@
             "cli_flag": "--question"
           }
         ],
-        "arg_description": "The question to answer about the content"
+        "arg_description": "The question to answer from the content, such as Who signed the contract?"
       },
       {
         "media_urn": "media:enc=utf8;gguf;llm;model-spec;tokenizer-embedded-gguf",
@@ -246,7 +246,7 @@
             "cli_flag": "--labels"
           }
         ],
-        "arg_description": "Allowed labels: 2-64 names, comma- or newline-separated, no duplicates"
+        "arg_description": "The labels to choose from: 2 to 64 different names, separated by commas or line breaks, such as invoice, receipt, contract"
       },
       {
         "media_urn": "media:criterion;enc=utf8",
@@ -259,7 +259,7 @@
             "cli_flag": "--context"
           }
         ],
-        "arg_description": "What the labels mean for this classification (one sentence)"
+        "arg_description": "What the labels are about, in one sentence, such as documents sent to the accounting team"
       },
       {
         "media_urn": "media:enc=utf8;gguf;llm;model-spec;tokenizer-embedded-gguf",
@@ -2133,7 +2133,7 @@
   },
   {
     "urn": "cap:edit;in=\"media:enc=utf8;fmt=json;list;record\";out=\"media:enc=utf8;fmt=json;list;record\"",
-    "version": 8,
+    "version": 9,
     "title": "Edit Records by Instruction",
     "aliases": [
       "edit-records"
@@ -2168,7 +2168,7 @@
             "cli_flag": "--instruction"
           }
         ],
-        "arg_description": "The transformation, described in plain language"
+        "arg_description": "What to do with the records, in plain words, such as keep the rows from Italy and sort them by price"
       },
       {
         "media_urn": "media:enc=utf8;gguf;llm;model-spec;tokenizer-embedded-gguf",
@@ -2243,7 +2243,7 @@
             "cli_flag": "--goal"
           }
         ],
-        "arg_description": "The goal the explanation serves (e.g. \"find likely root cause\")"
+        "arg_description": "What the explanation is for, such as finding out why the service stopped"
       },
       {
         "media_urn": "media:enc=utf8;gguf;llm;model-spec;tokenizer-embedded-gguf",
@@ -2443,7 +2443,7 @@
             "cli_flag": "--schema"
           }
         ],
-        "arg_description": "JSON Schema the extracted result must validate against"
+        "arg_description": "A JSON Schema of the fields to extract, such as {\"type\":\"object\",\"properties\":{\"total\":{\"type\":\"number\"}}}"
       },
       {
         "media_urn": "media:enc=utf8;gguf;llm;model-spec;tokenizer-embedded-gguf",
@@ -2644,7 +2644,7 @@
             "cli_flag": "--schema"
           }
         ],
-        "arg_description": "JSON Schema the generated output must validate against."
+        "arg_description": "A JSON Schema the generated JSON must match, such as {\"type\":\"object\",\"properties\":{\"name\":{\"type\":\"string\"}}}"
       },
       {
         "media_urn": "media:enc=utf8;language-code",
@@ -2886,7 +2886,7 @@
             "cli_flag": "--question"
           }
         ],
-        "arg_description": "The binary question to answer about the content"
+        "arg_description": "A yes-or-no question about the content, such as Is this an invoice?"
       },
       {
         "media_urn": "media:enc=utf8;language-code",
@@ -3127,7 +3127,7 @@
             "cli_flag": "--questions"
           }
         ],
-        "arg_description": "Binary questions to answer about the content (one per line)"
+        "arg_description": "Yes-or-no questions about the content, one on each line, such as Is this an invoice?"
       },
       {
         "media_urn": "media:enc=utf8;language-code",
@@ -3368,7 +3368,7 @@
             "cli_flag": "--type"
           }
         ],
-        "arg_description": "The entity kind to canonicalize as (company, person, date, address, unit, phone, ...)"
+        "arg_description": "What kind of value it is, such as company, person, date, address, unit or phone"
       },
       {
         "media_urn": "media:enc=utf8;locale",
@@ -3381,7 +3381,7 @@
             "cli_flag": "--locale"
           }
         ],
-        "arg_description": "BCP 47 locale tag framing locale-dependent interpretation (e.g. it-IT)"
+        "arg_description": "The language and country whose way of writing dates and numbers the value follows, such as it-IT or en-US"
       },
       {
         "media_urn": "media:enc=utf8;gguf;llm;model-spec;tokenizer-embedded-gguf",
@@ -3657,7 +3657,7 @@
             "cli_flag": "--targets"
           }
         ],
-        "arg_description": "JSON object mapping target names to their contract descriptions (2-64 entries)"
+        "arg_description": "A JSON object of 2 to 64 names, each with what belongs there, such as {\"billing\":\"invoices and refunds\",\"support\":\"faults\"}"
       },
       {
         "media_urn": "media:enc=utf8;gguf;llm;model-spec;tokenizer-embedded-gguf",
@@ -3857,7 +3857,7 @@
             "position": 1
           }
         ],
-        "arg_description": "The second item to compare"
+        "arg_description": "The second item, to compare with the first, such as Acme Corporation where the first is ACME Corp."
       },
       {
         "media_urn": "media:criterion;enc=utf8",
@@ -3870,7 +3870,7 @@
             "cli_flag": "--context"
           }
         ],
-        "arg_description": "What \"the same\" means for this judgment (e.g. \"company names on invoices\"). One sentence."
+        "arg_description": "What counts as the same, in one sentence, such as two spellings of one company name"
       },
       {
         "media_urn": "media:enc=utf8;gguf;llm;model-spec;tokenizer-embedded-gguf",
@@ -4640,7 +4640,7 @@
             "cli_flag": "--rubric"
           }
         ],
-        "arg_description": "The rubric the score is judged against"
+        "arg_description": "What the score is judged by, such as clear, correct and under 200 words"
       },
       {
         "media_urn": "media:enc=utf8;scale",
@@ -4854,7 +4854,7 @@
             "cli_flag": "--for"
           }
         ],
-        "arg_description": "The purpose the summary serves (what the reader will do with it)"
+        "arg_description": "What the summary is for, such as a status update for the team"
       },
       {
         "media_urn": "media:integer;numeric;word-budget",
@@ -4867,7 +4867,7 @@
             "cli_flag": "--budget"
           }
         ],
-        "arg_description": "Maximum summary length in words (positive integer)"
+        "arg_description": "The most words the summary may have, such as 100"
       },
       {
         "media_urn": "media:enc=utf8;gguf;llm;model-spec;tokenizer-embedded-gguf",
@@ -5067,7 +5067,7 @@
             "cli_flag": "--against"
           }
         ],
-        "arg_description": "The requirements the artifact is checked against"
+        "arg_description": "The requirements to check, such as names a date, a place and a price"
       },
       {
         "media_urn": "media:enc=utf8;gguf;llm;model-spec;tokenizer-embedded-gguf",
@@ -5347,7 +5347,7 @@
   },
   {
     "urn": "cap:in=\"media:enc=utf8;fmt=json;list;record;time-series\";lag-series;out=\"media:enc=utf8;fmt=json;list;record;time-series\"",
-    "version": 5,
+    "version": 6,
     "title": "Lag Series",
     "aliases": [
       "lag-series"
@@ -5379,7 +5379,7 @@
             "cli_flag": "--by"
           }
         ],
-        "arg_description": "How many observations to move the values by"
+        "arg_description": "How many observations later to move the values, such as 1"
       }
     ],
     "outputs": [
@@ -5395,7 +5395,7 @@
   },
   {
     "urn": "cap:in=\"media:enc=utf8;fmt=json;list;record;time-series\";out=\"media:enc=utf8;fmt=json;list;record;time-series\";rolling-statistic",
-    "version": 6,
+    "version": 7,
     "title": "Compute Rolling Statistic",
     "aliases": [
       "rolling-statistic"
@@ -5427,7 +5427,7 @@
             "cli_flag": "--window"
           }
         ],
-        "arg_description": "How many observations each value is taken over"
+        "arg_description": "How many observations each value is taken over, such as 20"
       },
       {
         "media_urn": "media:enc=utf8;rolling-statistic-kind",
@@ -5440,7 +5440,7 @@
             "cli_flag": "--statistic"
           }
         ],
-        "arg_description": "Which statistic: mean, sd, zscore or vol"
+        "arg_description": "Which statistic to take over each window: mean, sd (standard deviation), zscore or vol (volatility)"
       },
       {
         "media_urn": "media:numeric;periods-per-year",
@@ -5453,7 +5453,7 @@
             "cli_flag": "--periods-per-year"
           }
         ],
-        "arg_description": "How many observations a year holds; given with vol, which it scales to a year"
+        "arg_description": "How many observations a year holds, such as 252 for trading days; given with vol, which it scales to a year"
       }
     ],
     "outputs": [
@@ -5504,7 +5504,7 @@
   },
   {
     "urn": "cap:combine-series;in=\"media:enc=utf8;fmt=json;list;record;time-series\";out=\"media:enc=utf8;fmt=json;list;record;time-series\"",
-    "version": 5,
+    "version": 6,
     "title": "Combine Series",
     "aliases": [
       "combine-series"
@@ -5537,7 +5537,7 @@
             "cli_flag": "--right"
           }
         ],
-        "arg_description": "The right-hand series"
+        "arg_description": "The second series, such as the one to subtract or to divide by"
       },
       {
         "media_urn": "media:combine-operation;enc=utf8",
@@ -5550,7 +5550,7 @@
             "cli_flag": "--operation"
           }
         ],
-        "arg_description": "add, subtract, multiply or divide"
+        "arg_description": "How to combine them: add, subtract, multiply or divide"
       }
     ],
     "outputs": [
@@ -5566,7 +5566,7 @@
   },
   {
     "urn": "cap:filter-series;in=\"media:enc=utf8;fmt=json;list;record;time-series\";out=\"media:enc=utf8;fmt=json;list;record;time-series\"",
-    "version": 5,
+    "version": 6,
     "title": "Filter Series",
     "aliases": [
       "filter-series"
@@ -5611,7 +5611,7 @@
             "cli_flag": "--threshold"
           }
         ],
-        "arg_description": "The number each value is compared with"
+        "arg_description": "The number each value is compared with, such as 100"
       }
     ],
     "outputs": [
@@ -5636,7 +5636,7 @@
   },
   {
     "urn": "cap:in=\"media:enc=utf8;fmt=json;list;record;time-series\";out=\"media:enc=utf8;fmt=json;record;series-summary\";summarize-series",
-    "version": 5,
+    "version": 6,
     "title": "Summarize Series",
     "aliases": [
       "summarize-series"
@@ -5668,7 +5668,7 @@
             "cli_flag": "--summary"
           }
         ],
-        "arg_description": "Which summary to take"
+        "arg_description": "Which number to take: last, first, mean, stdev, min, max or count"
       }
     ],
     "outputs": [
@@ -5719,7 +5719,7 @@
   },
   {
     "urn": "cap:in=\"media:enc=utf8;fmt=json;list;record;time-series\";out=\"media:enc=utf8;fmt=json;record;regression\";regress-series",
-    "version": 5,
+    "version": 6,
     "title": "Regress Series",
     "aliases": [
       "regress-series"
@@ -5752,7 +5752,7 @@
             "cli_flag": "--x"
           }
         ],
-        "arg_description": "The regressor series, in order"
+        "arg_description": "The series that may explain the first one, one or more, in order"
       }
     ],
     "outputs": [
@@ -5776,7 +5776,7 @@
   },
   {
     "urn": "cap:correlate-series;in=\"media:enc=utf8;fmt=json;list;record;time-series\";out=\"media:correlation;enc=utf8;fmt=json;record\"",
-    "version": 5,
+    "version": 6,
     "title": "Correlate Series",
     "aliases": [
       "correlate-series"
@@ -5809,7 +5809,7 @@
             "cli_flag": "--right"
           }
         ],
-        "arg_description": "The other series"
+        "arg_description": "The series to compare the first one with"
       }
     ],
     "outputs": [
@@ -5825,7 +5825,7 @@
   },
   {
     "urn": "cap:in=\"media:enc=utf8;fmt=json;list;record\";out=\"media:enc=utf8;fmt=json;list;record\";transform-records",
-    "version": 5,
+    "version": 6,
     "title": "Transform Records",
     "aliases": [
       "transform-records"
@@ -5857,7 +5857,7 @@
             "cli_flag": "--program"
           }
         ],
-        "arg_description": "The program to run"
+        "arg_description": "The operations to run, in order, as JSON, such as {\"ops\":[{\"op\":\"filter\",\"field\":\"country\",\"predicate\":\"eq\",\"value\":\"IT\"},{\"op\":\"limit\",\"n\":10}]}. The operations are select_fields, drop_fields, rename_field, set_field, filter, map_field, sort_by, limit and reverse"
       }
     ],
     "outputs": [
@@ -5908,7 +5908,7 @@
   },
   {
     "urn": "cap:in=\"media:enc=utf8;fmt=json;list;record;time-series\";out=\"media:enc=utf8;fmt=json;forecast-trial;record\";try-forecasting-ways",
-    "version": 5,
+    "version": 6,
     "title": "Compare Forecasting Methods",
     "aliases": [
       "try-forecasting-ways"
@@ -5953,7 +5953,7 @@
             "cli_flag": "--change-pct"
           }
         ],
-        "arg_description": "The change asked about, in percent"
+        "arg_description": "The change asked about, in percent, such as 5"
       },
       {
         "media_urn": "media:enc=utf8;statement-window",
@@ -5980,7 +5980,7 @@
             "cli_flag": "--days"
           }
         ],
-        "arg_description": "How far ahead each forecast looks, in days"
+        "arg_description": "How many days ahead each forecast looks, such as 30"
       },
       {
         "media_urn": "media:every-days;integer;numeric",
@@ -5993,7 +5993,7 @@
             "cli_flag": "--every-days"
           }
         ],
-        "arg_description": "Days between moments"
+        "arg_description": "How many days lie between one forecast and the next, such as 7"
       },
       {
         "media_urn": "media:integer;numeric;stretches",
